@@ -51,6 +51,8 @@
     .stat-card .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
     .stat-card .value { font-size: 22px; font-weight: 700; }
     .section-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 16px; overflow: hidden; }
+    .sections-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 16px; align-items: start; margin-bottom: 16px; }
+    .sections-grid > .section-card { margin-bottom: 0; }
     .section-header { display: flex; align-items: center; gap: 8px; padding: 12px 16px; cursor: pointer; user-select: none; }
     .section-header .section-title { font-size: 14px; font-weight: 700; flex: 1; }
     .section-header .section-total { font-size: 14px; font-weight: 600; }
@@ -487,6 +489,7 @@
             <div class="value" style="color:${remainColor}">${fmt(remaining)}</div>
           </div>
         </div>
+        <div class="sections-grid">
         <div class="section-card">
           <div class="section-header" onclick="toggleSection('incomes')">
             <span class="section-arrow">${openSections.has('incomes') ? '▾' : '▸'}</span>
@@ -512,6 +515,7 @@
               <button onclick="addItem('expense')" style="font-size:13px;color:var(--expense);border:1px dashed var(--expense);border-radius:6px;padding:6px 12px;">+ Yeni Gider Ekle</button>
             </div>
           </div>
+        </div>
         </div>
         <div style="display:flex;gap:16px;margin-top:8px;flex-wrap:wrap;">
           ${renderPieChart(monthData.incomes, state.incomeTypes, 'Gelir Dağılımı', 'var(--income)')}
