@@ -75,6 +75,9 @@
     .item-edit-row input, .item-edit-row select, .item-edit-row textarea { font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 5px; padding: 5px 8px; background: #fff; }
     .item-edit-row input { width: 160px; }
     .item-edit-row input[type=number] { width: 110px; }
+    .amount-field { position: relative; display: inline-flex; }
+    .amount-field .amount-prefix { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--text-muted); pointer-events: none; }
+    .item-edit-row .amount-field input { width: 140px; padding-left: 20px; }
     .item-edit-row select { width: 140px; }
     .item-edit-row textarea { width: 100%; height: 48px; resize: none; }
     .edit-error { color: var(--expense); font-size: 12px; }
@@ -200,7 +203,9 @@
 
       .item-edit-row input,
       .item-edit-row input[type=number],
-      .item-edit-row select { width: 100%; }
+      .item-edit-row select,
+      .item-edit-row .amount-field,
+      .item-edit-row .amount-field input { width: 100%; }
 
       .item-row { gap: 6px; padding: 8px 12px; }
       .item-row .item-name { display: none; }
@@ -649,6 +654,73 @@
       return '₺' + Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    // ── Amount input (tr-TR: "." thousands, "," decimal) ───────
+    function fmtAmountInput(n) {
+      return Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function parseAmountInput(s) {
+      const clean = String(s).trim().replace(/\./g, '').replace(',', '.');
+      return clean === '' ? NaN : Number(clean);
+    }
+
+    function formatAmountField(el) {
+      const raw = el.value;
+      const isToken = c => /[0-9,]/.test(c);
+      const tokensBefore = [...raw.slice(0, el.selectionStart ?? raw.length)].filter(isToken).length;
+      const [intRaw = '', ...rest] = raw.replace(/[^0-9,]/g, '').split(',');
+      const hasComma = rest.length > 0;
+      let int = intRaw.replace(/^0+(?=\d)/, '');
+      if (hasComma && int === '') int = '0';
+      const out = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (hasComma ? ',' + rest.join('').slice(0, 2) : '');
+      el.value = out;
+      // keep the caret after the same number of digits/commas it was after before regrouping
+      let pos = 0, seen = 0;
+      while (pos < out.length && seen < tokensBefore) { if (isToken(out[pos])) seen++; pos++; }
+      el.setSelectionRange(pos, pos);
+    }
+
+    function onAmountBeforeInput(e) {
+      if (!e.inputType.startsWith('insert')) return;
+      const el = e.target;
+      let text = e.data ?? (e.dataTransfer ? e.dataTransfer.getData('text/plain') : '');
+      if (!text) return;
+      // without a comma, a trailing "." followed by 0–2 digits is a decimal point ("." / ".5" / "1234.56"),
+      // while "1.234" keeps its dot as a thousands separator
+      if (!text.includes(',')) text = text.replace(/\.(\d{0,2})$/, ',$1');
+      const outside = el.value.slice(0, el.selectionStart) + el.value.slice(el.selectionEnd);
+      if (outside.includes(',')) text = text.replace(/,/g, '');
+      e.preventDefault();
+      el.setRangeText(text, el.selectionStart, el.selectionEnd, 'end');
+      formatAmountField(el);
+    }
+
+    function onAmountInput(e) {
+      const el = e.target;
+      // a typed "." or "," is always the decimal separator — grouping dots are added automatically
+      if (e.data === '.' || e.data === ',') {
+        const i = el.selectionStart - 1;
+        const rest = el.value.slice(0, i) + el.value.slice(i + 1);
+        const keep = !rest.includes(',');
+        el.value = el.value.slice(0, i) + (keep ? ',' : '') + el.value.slice(i + 1);
+        el.setSelectionRange(keep ? i + 1 : i, keep ? i + 1 : i);
+      }
+      formatAmountField(el);
+    }
+
+    function onAmountKeydown(e) {
+      const el = e.target;
+      if (el.selectionStart !== el.selectionEnd) return;
+      // step over grouping dots so Backspace/Delete remove the neighbouring digit
+      if (e.key === 'Backspace' && el.value[el.selectionStart - 1] === '.') el.setSelectionRange(el.selectionStart - 1, el.selectionStart - 1);
+      if (e.key === 'Delete' && el.value[el.selectionStart] === '.') el.setSelectionRange(el.selectionStart + 1, el.selectionStart + 1);
+    }
+
+    function onAmountBlur(el) {
+      const n = parseAmountInput(el.value);
+      if (!isNaN(n)) el.value = fmtAmountInput(n);
+    }
+
     function toggleSection(id) {
       const body = document.getElementById(`section-${id}`);
       const header = body.previousElementSibling;
@@ -720,7 +792,11 @@
         <div class="item-edit-row" id="edit-row-${kind}-${idx}">
           <div class="edit-fields">
             <input id="ef-name" type="text" value="${escHtml(item.name)}" placeholder="Ad" onkeydown="if(event.key==='Enter')saveItem('${kind}',${idx})" />
-            <input id="ef-amount" type="number" min="0" step="0.01" value="${item.amount}" placeholder="Tutar" onkeydown="if(event.key==='Enter')saveItem('${kind}',${idx})" />
+            <span class="amount-field">
+              <span class="amount-prefix">₺</span>
+              <input id="ef-amount" type="text" inputmode="decimal" autocomplete="off" value="${item._isNew && !item.amount ? '' : fmtAmountInput(item.amount)}" placeholder="0,00"
+                onbeforeinput="onAmountBeforeInput(event)" oninput="onAmountInput(event)" onblur="onAmountBlur(this)" onkeydown="onAmountKeydown(event);if(event.key==='Enter')saveItem('${kind}',${idx})" />
+            </span>
             <select id="ef-type" onchange="onTypeChange(this)">${opts}</select>
             ${periodField}
           </div>
@@ -801,8 +877,7 @@
 
     function saveItem(kind, idx) {
       const name = document.getElementById('ef-name').value.trim();
-      const amountRaw = document.getElementById('ef-amount').value;
-      const amount = parseFloat(amountRaw);
+      const amount = parseAmountInput(document.getElementById('ef-amount').value);
       const typeId = document.getElementById('ef-type').value;
       const note = document.getElementById('ef-note').value.trim();
       const periodEl = document.getElementById('ef-period');
