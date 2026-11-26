@@ -132,6 +132,27 @@
     .pkg-extras-table td { padding: 4px 4px; vertical-align: middle; }
     .pkg-extras-table input { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 5px; padding: 5px 8px; background: var(--surface); color: var(--text); }
     .pkg-save-bar { display: flex; align-items: center; gap: 10px; padding-top: 4px; border-top: 1px solid var(--border); }
+    .pkg-field label.pkg-month-check { display: flex; margin-bottom: 0; font-weight: 400; color: var(--text); }
+    .pkg-field select, .pkg-field textarea { width: 100%; font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; background: var(--surface); color: var(--text); }
+    .pkg-field textarea { height: 56px; resize: vertical; }
+    .pkg-field .amount-field { display: flex; max-width: 220px; }
+    .pkg-field .amount-field input { padding-left: 22px; }
+    /* Search */
+    .pkg-page-left.search-left { width: 260px; }
+    .search-input { width: 100%; margin-top: 10px; font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; background: var(--surface); color: var(--text); }
+    .search-kinds { display: flex; gap: 4px; margin-top: 8px; }
+    .search-kind { flex: 1; padding: 5px 0; font-size: 12px; font-weight: 600; border: 1px solid var(--border); border-radius: 6px; color: var(--text-muted); }
+    .search-kind.active { background: #eff6ff; color: var(--remaining); border-color: #bfdbfe; }
+    .search-results { flex: 1; overflow-y: auto; padding: 8px 0; }
+    .search-result { display: block; width: 100%; text-align: left; padding: 9px 16px; border-left: 3px solid transparent; }
+    .search-result:hover { background: var(--bg); }
+    .search-result.active { border-left-color: var(--remaining); background: #eff6ff; }
+    .search-result-top { display: flex; align-items: baseline; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text); min-width: 0; }
+    .search-result-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .search-kind-tag { font-size: 10px; font-weight: 700; letter-spacing: .04em; flex-shrink: 0; }
+    .search-result-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .search-empty { padding: 16px; font-size: 12px; color: var(--text-muted); text-align: center; }
+    .search-occ-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
     .pkg-detail-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .pkg-detail-table th { text-align: left; padding: 8px 12px; font-size: 11px; font-weight: 700; color: var(--text-muted); border-bottom: 2px solid var(--border); }
     .pkg-detail-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); }
@@ -153,6 +174,9 @@
       #btn-menu { display: flex; }
 
       #topbar .btn-label { display: none; }
+      #topbar { padding: 0 10px; gap: 6px; }
+      #topbar h1 { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #topbar .btn-secondary { padding: 6px 9px; }
 
       #sidebar {
         position: fixed;
@@ -223,13 +247,18 @@
       .pkg-new-btn { white-space: nowrap; margin: 4px 8px; }
       .pkg-page-left-header { padding: 10px 12px 6px; }
       .pkg-months-grid { grid-template-columns: repeat(2, 1fr); }
+      .pkg-page-left.search-left { width: 100%; max-height: 45vh; }
+    }
+    @media (max-width: 400px) {
+      #topbar .title-text { display: none; }
     }
   </style>
 </head>
 <body>
   <div id="topbar">
     <button id="btn-menu" aria-label="Menüyü aç" style="font-size:20px;padding:4px 8px;">☰</button>
-    <h1>💰 Finansal Pano</h1>
+    <h1>💰 <span class="title-text">Finansal Pano</span></h1>
+    <button id="btn-search" class="btn-secondary" onclick="openSearch()">🔍 <span class="btn-label">Ara</span></button>
     <div class="data-menu-wrap">
       <button id="btn-data" class="btn-secondary" onclick="toggleDataMenu()">📁 <span class="btn-label">Veri</span></button>
       <div id="data-menu-panel" class="data-menu-panel">
@@ -308,6 +337,10 @@
     let activeYearView = null; // number — when set, show year overview instead of month
     let activePackagesView = false; // when true, show savings packages page
     let activeReportView = null; // null | 'all-time' — when set, show reports page
+    let activeSearchView = false; // when true, show item search page
+    let searchQuery = '';
+    let searchKind = 'all'; // 'all' | 'income' | 'expense'
+    let searchSelectedKey = null; // item group key: `${kind}|${normalized name}`
     let reportYear = 'all'; // 'all' | number — year filter on reports page
     let openYears = new Set(); // tracks which year groups are expanded
     let openSections = new Set(['incomes', 'expenses']); // both open by default
@@ -415,6 +448,7 @@
       activeYearView = null;
       activePackagesView = false;
       activeReportView = null;
+      activeSearchView = false;
       ensureMonth(key);
       renderSidebar();
       renderContent();
@@ -426,6 +460,7 @@
       activeMonth = null;
       activePackagesView = false;
       activeReportView = null;
+      activeSearchView = false;
       renderSidebar();
       renderContent();
     }
@@ -444,6 +479,7 @@
     function renderContent() {
       const content = document.getElementById('content');
       if (activePackagesView) { renderPackagesPage(); return; }
+      if (activeSearchView) { renderSearchPage(); return; }
       if (activeReportView) { renderAllTimeReport(); return; }
       if (activeYearView) { renderYearView(activeYearView); return; }
       if (!activeMonth) { content.innerHTML = ''; return; }
@@ -1201,6 +1237,218 @@
       }
     }
 
+    /* ── Search ─────────────────────────────────────────────── */
+    let lastSearchGroups = []; // groups currently listed; result buttons refer to them by index
+
+    function normItemName(name) {
+      return String(name).trim().toLocaleLowerCase('tr');
+    }
+
+    // Items are grouped across months by kind + normalized name (copies share no id).
+    function getItemGroups() {
+      const groups = new Map();
+      for (const monthKey of Object.keys(state.months).sort((a, b) => a.localeCompare(b))) {
+        const m = state.months[monthKey];
+        for (const [kind, list] of [['income', m.incomes], ['expense', m.expenses]]) {
+          for (const item of list) {
+            if (item._isNew) continue;
+            const key = `${kind}|${normItemName(item.name)}`;
+            if (!groups.has(key)) groups.set(key, { key, kind, occurrences: [] });
+            groups.get(key).occurrences.push({ monthKey, item });
+          }
+        }
+      }
+      return [...groups.values()].map(g => {
+        const latest = g.occurrences[g.occurrences.length - 1].item;
+        const amounts = g.occurrences.map(o => o.item.amount || 0);
+        return {
+          ...g, latest, name: latest.name.trim(),
+          monthCount: new Set(g.occurrences.map(o => o.monthKey)).size,
+          min: Math.min(...amounts), max: Math.max(...amounts),
+        };
+      });
+    }
+
+    function filterItemGroups(groups) {
+      const q = normItemName(searchQuery);
+      return groups
+        .filter(g => searchKind === 'all' || g.kind === searchKind)
+        .filter(g => !q || normItemName(g.name).includes(q))
+        .sort((a, b) => a.name.localeCompare(b.name, 'tr') || a.kind.localeCompare(b.kind));
+    }
+
+    function openSearch() {
+      closeDrawer();
+      if (editingState && activeMonth) cancelEdit(editingState.kind, editingState.idx);
+      activeSearchView = true;
+      activeMonth = null;
+      activeYearView = null;
+      activePackagesView = false;
+      activeReportView = null;
+      renderSidebar();
+      renderContent();
+    }
+
+    function setSearchQuery(value) {
+      searchQuery = value;
+      renderSearchResults();
+    }
+
+    function setSearchKind(kind) {
+      searchKind = kind;
+      document.querySelectorAll('.search-kind').forEach(b => b.classList.toggle('active', b.dataset.kind === kind));
+      renderSearchResults();
+    }
+
+    function selectSearchGroup(i) {
+      searchSelectedKey = lastSearchGroups[i].key;
+      renderSearchResults();
+      renderSearchEditor();
+    }
+
+    function kindTag(kind) {
+      return kind === 'income'
+        ? '<span class="search-kind-tag" style="color:var(--income)">GELİR</span>'
+        : '<span class="search-kind-tag" style="color:var(--expense)">GİDER</span>';
+    }
+
+    function renderSearchPage() {
+      const kinds = [['all', 'Tümü'], ['income', 'Gelir'], ['expense', 'Gider']];
+      document.getElementById('content').innerHTML = `
+        <div class="pkg-page">
+          <div class="pkg-page-left search-left">
+            <div class="pkg-page-left-header">
+              <span style="font-size:15px;font-weight:700;">🔍 Ara</span>
+              <input id="search-input" class="search-input" type="search" placeholder="Kalem adı..." autocomplete="off"
+                value="${escHtml(searchQuery)}" oninput="setSearchQuery(this.value)">
+              <div class="search-kinds">
+                ${kinds.map(([k, label]) => `<button class="search-kind${searchKind === k ? ' active' : ''}" data-kind="${k}" onclick="setSearchKind('${k}')">${label}</button>`).join('')}
+              </div>
+            </div>
+            <div class="search-results" id="search-results"></div>
+          </div>
+          <div class="pkg-page-right" id="search-editor"></div>
+        </div>`;
+      renderSearchResults();
+      renderSearchEditor();
+    }
+
+    function renderSearchResults() {
+      const el = document.getElementById('search-results');
+      if (!el) return;
+      lastSearchGroups = filterItemGroups(getItemGroups());
+      el.innerHTML = lastSearchGroups.length
+        ? lastSearchGroups.map((g, i) => {
+            const amount = g.min === g.max ? fmt(g.min) : `${fmt(g.min)} – ${fmt(g.max)}`;
+            return `<button class="search-result${g.key === searchSelectedKey ? ' active' : ''}" onclick="selectSearchGroup(${i})">
+              <div class="search-result-top">${kindTag(g.kind)}<span class="search-result-name">${escHtml(g.name)}</span></div>
+              <div class="search-result-meta">${g.monthCount} ay · ${amount}</div>
+            </button>`;
+          }).join('')
+        : '<div class="search-empty">Sonuç yok.</div>';
+    }
+
+    function renderSearchEditor() {
+      const el = document.getElementById('search-editor');
+      if (!el) return;
+      const g = searchSelectedKey && getItemGroups().find(x => x.key === searchSelectedKey);
+      if (!g) {
+        el.innerHTML = '<div class="pkg-editor"><p style="font-size:13px;color:var(--text-muted);">Düzenlemek için soldan bir kalem seç.</p></div>';
+        return;
+      }
+      const types = g.kind === 'income' ? state.incomeTypes : state.expenseTypes;
+      const latest = g.latest;
+      const opts = types.map(t => `<option value="${t.id}"${t.id === latest.typeId ? ' selected' : ''}>${escHtml(t.name)}</option>`).join('');
+      const occurrences = g.occurrences.map((o, i) => {
+        const [y, m] = o.monthKey.split('-');
+        return `<label class="pkg-month-check checked">
+          <input type="checkbox" data-occ="${i}" data-month="${o.monthKey}" checked onchange="onSearchOccChange(this)">
+          <span>${MONTHS[parseInt(m, 10) - 1]} ${y}${o.item.paid ? ' ✓' : ''}</span>
+          <span class="pkg-month-remaining">${fmt(o.item.amount || 0)}</span>
+        </label>`;
+      }).join('');
+      el.innerHTML = `
+        <div class="pkg-editor">
+          <h3 style="font-size:15px;font-weight:700;display:flex;align-items:baseline;gap:8px;">${kindTag(g.kind)}<span>${escHtml(g.name)}</span></h3>
+          <div class="pkg-field">
+            <label>Ad</label>
+            <input type="text" id="sr-name" value="${escHtml(g.name)}">
+          </div>
+          <div class="pkg-field">
+            <label>Tutar</label>
+            <span class="amount-field">
+              <span class="amount-prefix">₺</span>
+              <input id="sr-amount" type="text" inputmode="decimal" autocomplete="off" value="${fmtAmountInput(latest.amount || 0)}" placeholder="0,00"
+                onbeforeinput="onAmountBeforeInput(event)" oninput="onAmountInput(event)" onblur="onAmountBlur(this)" onkeydown="onAmountKeydown(event)">
+            </span>
+          </div>
+          <div class="pkg-field">
+            <label>Tip</label>
+            <select id="sr-type">${opts}</select>
+          </div>
+          <div class="pkg-field">
+            <label>Açıklama</label>
+            <textarea id="sr-note" placeholder="Açıklama (opsiyonel)">${escHtml(latest.note || '')}</textarea>
+          </div>
+          <div class="pkg-field">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:4px;">
+              <span>Uygulanacak Aylar</span>
+              <button type="button" id="sr-toggle-all" onclick="toggleAllSearchOcc()" style="font-size:12px;font-weight:500;color:var(--remaining);">Tümünü kaldır</button>
+            </div>
+            <div class="search-occ-grid">${occurrences}</div>
+          </div>
+          <div class="pkg-save-bar">
+            <button class="btn-save" id="sr-save" onclick="applySearchEdit()"></button>
+            <span class="edit-error" id="sr-error"></span>
+          </div>
+        </div>`;
+      updateSearchSaveLabel();
+    }
+
+    function searchOccBoxes() {
+      return [...document.querySelectorAll('#search-editor input[data-occ]')];
+    }
+
+    function updateSearchSaveLabel() {
+      const boxes = searchOccBoxes();
+      const months = new Set(boxes.filter(b => b.checked).map(b => b.dataset.month)).size;
+      document.getElementById('sr-save').textContent = `Seçili ${months} ayı güncelle`;
+      document.getElementById('sr-toggle-all').textContent = boxes.every(b => b.checked) ? 'Tümünü kaldır' : 'Tümünü seç';
+    }
+
+    function onSearchOccChange(cb) {
+      cb.closest('label').classList.toggle('checked', cb.checked);
+      updateSearchSaveLabel();
+    }
+
+    function toggleAllSearchOcc() {
+      const boxes = searchOccBoxes();
+      const check = !boxes.every(b => b.checked);
+      boxes.forEach(b => { b.checked = check; b.closest('label').classList.toggle('checked', check); });
+      updateSearchSaveLabel();
+    }
+
+    function applySearchEdit() {
+      const g = getItemGroups().find(x => x.key === searchSelectedKey);
+      if (!g) return;
+      const errEl = document.getElementById('sr-error');
+      const name = document.getElementById('sr-name').value.trim();
+      const amount = parseAmountInput(document.getElementById('sr-amount').value);
+      const typeId = document.getElementById('sr-type').value;
+      const note = document.getElementById('sr-note').value.trim();
+      const selected = searchOccBoxes().filter(b => b.checked).map(b => g.occurrences[parseInt(b.dataset.occ, 10)]);
+      if (!name) { errEl.textContent = 'Ad boş bırakılamaz.'; return; }
+      if (isNaN(amount) || amount < 0) { errEl.textContent = 'Geçerli bir tutar girin (≥ 0).'; return; }
+      if (!selected.length) { errEl.textContent = 'En az bir ay seçin.'; return; }
+      selected.forEach(o => Object.assign(o.item, { name, amount, typeId, note }));
+      saveState();
+      searchSelectedKey = `${g.kind}|${normItemName(name)}`;
+      renderSidebar();
+      renderSearchResults();
+      renderSearchEditor();
+      showToast(`${new Set(selected.map(o => o.monthKey)).size} ay güncellendi`, 'success');
+    }
+
     /* ── Reports ────────────────────────────────────────────── */
     const REPORT_SERIES = [
       { field: 'income',    label: 'Gelir', color: 'var(--income)' },
@@ -1215,6 +1463,7 @@
       activeMonth = null;
       activeYearView = null;
       activePackagesView = false;
+      activeSearchView = false;
       renderSidebar();
       renderContent();
     }
@@ -1422,6 +1671,7 @@
       activeYearView = null;
       activeMonth = null;
       activeReportView = null;
+      activeSearchView = false;
       if (state.savingsPackages.length > 0) {
         editingPkgId = editingPkgId || state.savingsPackages[0].id;
         pkgDetailId = editingPkgId;

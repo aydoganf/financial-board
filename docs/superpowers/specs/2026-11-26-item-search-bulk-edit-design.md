@@ -16,7 +16,9 @@ Kalem kopyaları (periyot/klon) ortak bir kimlik taşımadığı için gruplama 
 ## Topbar
 
 - `#btn-search`, `class="btn-secondary"`, `🔍 <span class="btn-label">Ara</span>`, Veri menüsünün solunda. Dropdown değil; `openSearch()` ile sayfa açar.
-- Mobilde yalnızca ikon. 5 buton dar ekranda taşarsa mobilde başlık küçültülür (uygulamada ölçülerek karar verilir).
+- Mobilde yalnızca ikon. 5 butonla 375px'te başlık üç satıra kırılıp ⚙ kenara dayandığı için mobil topbar sıkılaştırılır: padding `0 10px`, gap `6px`, buton padding `6px 9px`, başlık tek satır (`nowrap` + ellipsis); `≤400px`'te başlıkta yalnızca 💰 kalır.
+
+Ek düzeltme: `.pkg-field label` kuralı `.pkg-month-check`'in `display:flex`'ini eziyordu (ay kutucuklarında tutar sağa yaslanmıyor, yazı kalın/gri). `.pkg-field label.pkg-month-check` ile düzeltilir — Birikimler düzenleyicisini de düzeltir.
 
 ## Navigasyon / State
 
