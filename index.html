@@ -1728,6 +1728,17 @@
       return fromMonths + fromExtras;
     }
 
+    // per month: the month's remaining minus what every package in pkg's chain sets aside that month
+    function pkgChainLeftover(pkg) {
+      const taken = {};
+      for (const p of pkgChain(pkg)) {
+        for (const r of pkgMonthRows(p)) taken[r.key] = (taken[r.key] || 0) + r.contrib;
+      }
+      const left = {};
+      for (const key of Object.keys(taken)) left[key] = pkgMonthRemaining(key) - taken[key];
+      return left;
+    }
+
     function pkgChainTotal(pkg) {
       return pkgChain(pkg).reduce((s, p) => s + pkgTotal(p), 0);
     }
@@ -1932,6 +1943,7 @@
       if (!pkg) return '';
       const parent = pkgParent(pkg);
       const chain = pkgChain(pkg);
+      const leftover = pkgChainLeftover(pkg);
       let rows = '';
       let total = 0;
       pkgMonthRows(pkg).forEach(({ key, available, contrib, short }) => {
@@ -1944,6 +1956,7 @@
           <td>${label}</td>
           <td style="text-align:right;color:${available < 0 ? 'var(--expense)' : 'var(--text-muted)'}">${warn}${fmt(available)}</td>
           <td style="text-align:right;font-weight:600;color:${rc}">${fmt(contrib)}</td>
+          <td style="text-align:right;color:${leftover[key] < 0 ? 'var(--expense)' : 'var(--text)'}">${fmt(leftover[key])}</td>
         </tr>`;
       });
       (pkg.extraItems || []).forEach(x => {
@@ -1953,6 +1966,7 @@
           <td>${escHtml(x.label || '—')}</td>
           <td style="text-align:right;color:var(--text-muted)">—</td>
           <td style="text-align:right;font-weight:600;color:var(--income)">${fmt(x.amount || 0)}</td>
+          <td style="text-align:right;color:var(--text-muted)">—</td>
         </tr>`;
       });
       const tc = total >= 0 ? 'var(--remaining)' : 'var(--expense)';
@@ -1999,11 +2013,13 @@
               <th>Kalem</th>
               <th style="text-align:right">Kullanılabilir</th>
               <th style="text-align:right">Katkı</th>
+              <th style="text-align:right" title="Ayın kalanı − bu zincirdeki paketlerin o ay ayırdığı tutarların toplamı">Genel Kalan Miktar</th>
             </tr></thead>
-            <tbody>${rows || '<tr><td colspan="3" style="color:var(--text-muted);padding:16px;">Kalem yok.</td></tr>'}</tbody>
+            <tbody>${rows || '<tr><td colspan="4" style="color:var(--text-muted);padding:16px;">Kalem yok.</td></tr>'}</tbody>
             <tfoot><tr style="background:var(--bg);">
               <td colspan="2" style="padding:10px 12px;font-weight:700;">Toplam</td>
               <td style="padding:10px 12px;text-align:right;font-size:16px;font-weight:700;color:${tc}">${fmt(total)}</td>
+              <td></td>
             </tfoot>
           </table>
         </div>

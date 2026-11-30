@@ -61,6 +61,7 @@ available(Pi, k) = available(Pi−1, k) − contrib(Pi−1, k)
 - Zincirin son paketiyse **+ Alt Paket Ekle** butonu (Düzenle'nin yanında).
 - Tablo: `Kalem | Kullanılabilir | Katkı`; ⚠ olan aylarda kullanılabilir hücresinde ⚠ (title: "Bu ayın kalanı yetersiz"). Ekstra kalemler ve Toplam. (Oran/sabit her satırda aynı olduğu için sütun yerine bilgi satırında bir kez gösterilir — 375px'te dört sütunlu tablo taşıyordu.)
 - Mobil: düzenleyici padding 16px, tablo hücrelerinde yatay padding 6px.
+- **Genel Kalan Miktar** sütunu (Katkı'dan sonra): ay bazında `ayın kalanı − bu zincirdeki paketlerin o ay ayırdığı katkıların toplamı` (o ayı seçmemiş alt paketler sayılmaz; zincir dışındaki paketler düşülmez). Negatifse kırmızı; ekstra kalem satırlarında `—`. Zincirdeki her paketin detayında aynı ay için aynı değer. Mobilde bu sütun kart içinde yatay kaydırılarak görülür.
 - Zincirde 1'den fazla paket varsa **Zincir Özeti** kartı: her paket (girintili, mevcut paket kalın, tıklanınca o pakete gider) ve toplamı; altta **Genel Toplam**. Zincirdeki her paketin detayında aynı özet.
 
 ### Silme
