@@ -1738,7 +1738,13 @@
 
     function buildPkgEditorHtml(id) {
       const pkg = id ? state.savingsPackages.find(p => p.id === id) : null;
-      const allMonthKeys = Object.keys(state.months).sort((a, b) => a.localeCompare(b));
+      const now = new Date();
+      const currentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const pkgMonths = pkg ? (pkg.months || []) : [];
+      // past months are hidden, except ones this package already includes (otherwise saving would drop them)
+      const allMonthKeys = Object.keys(state.months)
+        .filter(k => k >= currentKey || pkgMonths.includes(k))
+        .sort((a, b) => a.localeCompare(b));
 
       const monthsHtml = allMonthKeys.map(key => {
         const [y, m] = key.split('-');
@@ -1775,7 +1781,7 @@
         </div>
         <div class="pkg-field">
           <label>Dahil Edilecek Aylar</label>
-          ${allMonthKeys.length ? `<div class="pkg-months-grid">${monthsHtml}</div>` : '<div style="font-size:12px;color:var(--text-muted);">Sistemde kayıtlı ay verisi yok.</div>'}
+          ${allMonthKeys.length ? `<div class="pkg-months-grid">${monthsHtml}</div>` : '<div style="font-size:12px;color:var(--text-muted);">Bu ay ve sonrası için kayıtlı ay verisi yok.</div>'}
         </div>
         <div class="pkg-field">
           <label>Ekstra Kalemler</label>
