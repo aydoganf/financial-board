@@ -140,9 +140,13 @@
     /* Search */
     .pkg-page-left.search-left { width: 260px; }
     .search-input { width: 100%; margin-top: 10px; font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; background: var(--surface); color: var(--text); }
-    .search-kinds { display: flex; gap: 4px; margin-top: 8px; }
-    .search-kind { flex: 1; padding: 5px 0; font-size: 12px; font-weight: 600; border: 1px solid var(--border); border-radius: 6px; color: var(--text-muted); }
-    .search-kind.active { background: #eff6ff; color: var(--remaining); border-color: #bfdbfe; }
+    .search-kinds, .pkg-modes { display: flex; gap: 4px; margin-top: 8px; }
+    .search-kind, .pkg-mode { flex: 1; padding: 5px 0; font-size: 12px; font-weight: 600; border: 1px solid var(--border); border-radius: 6px; color: var(--text-muted); }
+    .search-kind.active, .pkg-mode.active { background: #eff6ff; color: var(--remaining); border-color: #bfdbfe; }
+    .pkg-modes { margin: 0 0 8px; max-width: 280px; }
+    .pkg-list-item.child { padding-left: calc(16px + var(--depth, 1) * 14px); }
+    .pkg-child-mark { color: var(--text-muted); margin-right: 2px; }
+    .pkg-inherit-note { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
     .search-results { flex: 1; overflow-y: auto; padding: 8px 0; }
     .search-result { display: block; width: 100%; text-align: left; padding: 9px 16px; border-left: 3px solid transparent; }
     .search-result:hover { background: var(--bg); }
@@ -245,6 +249,9 @@
       .pkg-list-scroll { display: flex; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
       .pkg-list-item { white-space: nowrap; border-left: none; border-bottom: 3px solid transparent; padding: 8px 12px; }
       .pkg-list-item.active { border-bottom-color: var(--remaining); border-left: none; background: #eff6ff; }
+      .pkg-list-item.child { padding-left: 12px; }
+      .pkg-editor { padding: 16px; }
+      .pkg-detail-table th, .pkg-detail-table td { padding-left: 6px; padding-right: 6px; }
       .pkg-new-btn { white-space: nowrap; margin: 4px 8px; }
       .pkg-page-left-header { padding: 10px 12px 6px; }
       .pkg-months-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1651,6 +1658,7 @@
     /* ── Savings Packages ───────────────────────────────────── */
     let editingPkgId = null;
     let pkgDetailId = null; // when set, right panel shows detail view
+    let newPkgParentId = null; // when creating a new package: parent id for a child package
 
     function pkgMonthRemaining(key) {
       const d = state.months[key];
@@ -1660,11 +1668,66 @@
       return inc - exp;
     }
 
+    // Packages form single chains via parentId (root → child → grandchild …).
+    function pkgParent(pkg) {
+      return pkg.parentId ? state.savingsPackages.find(p => p.id === pkg.parentId) || null : null;
+    }
+
+    function pkgChild(pkg) {
+      return state.savingsPackages.find(p => p.parentId === pkg.id) || null;
+    }
+
+    // root … pkg (inclusive)
+    function pkgAncestry(pkg) {
+      const chain = [];
+      for (let p = pkg; p; p = pkgParent(p)) chain.unshift(p);
+      return chain;
+    }
+
+    // the whole chain pkg belongs to: root … last child
+    function pkgChain(pkg) {
+      const chain = [pkgAncestry(pkg)[0]];
+      for (let c = pkgChild(chain[0]); c; c = pkgChild(c)) chain.push(c);
+      return chain;
+    }
+
+    // child packages take their months from the chain's root
+    function pkgMonthKeys(pkg) {
+      return pkgAncestry(pkg)[0].months || [];
+    }
+
+    function pkgContribution(pkg, available) {
+      return pkg.mode === 'fixed' ? (pkg.fixedAmount || 0) : available * (pkg.effectiveRate || 0) / 100;
+    }
+
+    // Per month: what is left for pkg after its ancestors' contributions, and what pkg takes from it.
+    function pkgMonthRows(pkg) {
+      const ancestors = pkgAncestry(pkg).slice(0, -1);
+      return pkgMonthKeys(pkg).map(key => {
+        let available = pkgMonthRemaining(key);
+        for (const p of ancestors) available -= pkgContribution(p, available);
+        const contrib = pkgContribution(pkg, available);
+        return { key, available, contrib, short: available < 0 || contrib > available };
+      });
+    }
+
+    // what is left per month after pkg's own contribution — the budget for its child
+    function pkgAvailableAfter(pkg) {
+      return pkgMonthRows(pkg).map(r => ({ key: r.key, value: r.available - r.contrib }));
+    }
+
     function pkgTotal(pkg) {
-      const rate = (pkg.effectiveRate || 0) / 100;
-      const fromMonths = (pkg.months || []).reduce((s, k) => s + pkgMonthRemaining(k) * rate, 0);
+      const fromMonths = pkgMonthRows(pkg).reduce((s, r) => s + r.contrib, 0);
       const fromExtras = (pkg.extraItems || []).reduce((s, x) => s + (x.amount || 0), 0);
       return fromMonths + fromExtras;
+    }
+
+    function pkgChainTotal(pkg) {
+      return pkgChain(pkg).reduce((s, p) => s + pkgTotal(p), 0);
+    }
+
+    function pkgRateLabel(pkg) {
+      return pkg.mode === 'fixed' ? fmt(pkg.fixedAmount || 0) : `${pkg.effectiveRate || 0}%`;
     }
 
     function openPackages() {
@@ -1685,13 +1748,17 @@
 
     function renderPackagesPage() {
       const content = document.getElementById('content');
-      const pkgListHtml = state.savingsPackages.length
-        ? state.savingsPackages.map(p => {
+      // each root followed by its chain of child packages
+      const ordered = state.savingsPackages
+        .filter(p => !pkgParent(p))
+        .flatMap(root => pkgChain(root).map((p, depth) => ({ p, depth })));
+      const pkgListHtml = ordered.length
+        ? ordered.map(({ p, depth }) => {
             const isActive = editingPkgId === p.id && !pkgDetailId;
             const isDetail = pkgDetailId === p.id;
-            return `<div class="pkg-list-item${isActive || isDetail ? ' active' : ''}" onclick="pkgSelectItem('${p.id}')">
+            return `<div class="pkg-list-item${isActive || isDetail ? ' active' : ''}${depth ? ' child' : ''}"${depth ? ` style="--depth:${depth}"` : ''} onclick="pkgSelectItem('${p.id}')">
               <div class="pkg-item-main">
-                <div class="pkg-item-name">${escHtml(p.name || 'İsimsiz Paket')}</div>
+                <div class="pkg-item-name">${depth ? '<span class="pkg-child-mark">↳</span>' : ''}${escHtml(p.name || 'İsimsiz Paket')}</div>
                 <div class="pkg-item-total">${fmt(pkgTotal(p))}</div>
               </div>
               <button class="pkg-item-delete" title="Paketi sil" aria-label="Paketi sil" onclick="event.stopPropagation();deletePackage('${p.id}')">🗑</button>
@@ -1721,23 +1788,41 @@
     function pkgSelectItem(id) {
       editingPkgId = id;
       pkgDetailId = id;
+      newPkgParentId = null;
       renderPackagesPage();
     }
 
     function pkgOpenEditor(id) {
       editingPkgId = id;
       pkgDetailId = null;
+      newPkgParentId = null;
       renderPackagesPage();
     }
 
     function pkgNewPackage() {
       editingPkgId = null;
       pkgDetailId = null;
+      newPkgParentId = null;
       renderPackagesPage();
+    }
+
+    function pkgNewChild(parentId) {
+      editingPkgId = null;
+      pkgDetailId = null;
+      newPkgParentId = parentId;
+      renderPackagesPage();
+    }
+
+    function setPkgMode(mode) {
+      document.querySelectorAll('.pkg-mode').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      document.getElementById('pkg-rate-field').style.display = mode === 'rate' ? '' : 'none';
+      document.getElementById('pkg-fixed-field').style.display = mode === 'fixed' ? '' : 'none';
     }
 
     function buildPkgEditorHtml(id) {
       const pkg = id ? state.savingsPackages.find(p => p.id === id) : null;
+      const parent = pkg ? pkgParent(pkg) : (newPkgParentId ? state.savingsPackages.find(p => p.id === newPkgParentId) || null : null);
+      const mode = pkg && pkg.mode === 'fixed' ? 'fixed' : 'rate';
       const now = new Date();
       const currentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
       const pkgMonths = pkg ? (pkg.months || []) : [];
@@ -1758,6 +1843,27 @@
         </label>`;
       }).join('');
 
+      // child packages don't pick months: they show what is left for them after the chain above
+      let monthsFieldHtml;
+      if (parent) {
+        const avail = pkgAvailableAfter(parent);
+        const availHtml = avail.map(({ key, value }) => {
+          const [y, m] = key.split('-');
+          return `<div class="pkg-month-check" style="cursor:default;">
+            <span>${MONTHS[parseInt(m, 10) - 1]} ${y}</span>
+            <span class="pkg-month-remaining" style="color:${value >= 0 ? 'var(--income)' : 'var(--expense)'}">${fmt(value)}</span>
+          </div>`;
+        }).join('');
+        monthsFieldHtml = `
+          <label>Aylar</label>
+          <div class="pkg-inherit-note">Aylar üst paketten gelir: <strong>${escHtml(parent.name)}</strong> — tutarlar bu pakete kalan kullanılabilir miktardır.</div>
+          ${avail.length ? `<div class="pkg-months-grid">${availHtml}</div>` : '<div style="font-size:12px;color:var(--text-muted);">Üst pakette seçili ay yok.</div>'}`;
+      } else {
+        monthsFieldHtml = `
+          <label>Dahil Edilecek Aylar</label>
+          ${allMonthKeys.length ? `<div class="pkg-months-grid">${monthsHtml}</div>` : '<div style="font-size:12px;color:var(--text-muted);">Bu ay ve sonrası için kayıtlı ay verisi yok.</div>'}`;
+      }
+
       const extras = pkg ? (pkg.extraItems || []) : [];
       const extrasHtml = extras.map((x, i) => `
         <tr>
@@ -1768,7 +1874,7 @@
 
       return `<div class="pkg-editor">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-          <h3 style="font-size:15px;font-weight:700;">${id ? 'Paketi Düzenle' : 'Yeni Paket'}</h3>
+          <h3 style="font-size:15px;font-weight:700;">${id ? 'Paketi Düzenle' : (parent ? 'Yeni Alt Paket' : 'Yeni Paket')}</h3>
           ${id ? `<button onclick="pkgShowDetail('${id}')" style="font-size:12px;padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);cursor:pointer;">📋 Detayı Gör</button>` : ''}
         </div>
         <div class="pkg-field">
@@ -1776,13 +1882,26 @@
           <input type="text" id="pkg-name" value="${escHtml(pkg ? pkg.name : '')}" placeholder="örn. Ev Alımı">
         </div>
         <div class="pkg-field">
-          <label>Aylık Efektif Birikim Oranı (%)</label>
-          <input type="number" id="pkg-rate" value="${pkg ? pkg.effectiveRate : 85}" min="0" max="100" style="max-width:120px;">
+          <label>Birikim Türü</label>
+          <div class="pkg-modes">
+            <button type="button" class="pkg-mode${mode === 'rate' ? ' active' : ''}" data-mode="rate" onclick="setPkgMode('rate')">Oran (%)</button>
+            <button type="button" class="pkg-mode${mode === 'fixed' ? ' active' : ''}" data-mode="fixed" onclick="setPkgMode('fixed')">Sabit Tutar (₺)</button>
+          </div>
+          <div id="pkg-rate-field"${mode === 'rate' ? '' : ' style="display:none"'}>
+            <label>Aylık Efektif Birikim Oranı (%)</label>
+            <input type="number" id="pkg-rate" value="${pkg ? (pkg.effectiveRate ?? 85) : 85}" min="0" max="100" style="max-width:120px;">
+          </div>
+          <div id="pkg-fixed-field"${mode === 'fixed' ? '' : ' style="display:none"'}>
+            <label>Aylık Sabit Birikim Tutarı</label>
+            <span class="amount-field">
+              <span class="amount-prefix">₺</span>
+              <input id="pkg-fixed" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"
+                value="${pkg && pkg.fixedAmount ? fmtAmountInput(pkg.fixedAmount) : ''}"
+                onbeforeinput="onAmountBeforeInput(event)" oninput="onAmountInput(event)" onblur="onAmountBlur(this)" onkeydown="onAmountKeydown(event)">
+            </span>
+          </div>
         </div>
-        <div class="pkg-field">
-          <label>Dahil Edilecek Aylar</label>
-          ${allMonthKeys.length ? `<div class="pkg-months-grid">${monthsHtml}</div>` : '<div style="font-size:12px;color:var(--text-muted);">Bu ay ve sonrası için kayıtlı ay verisi yok.</div>'}
-        </div>
+        <div class="pkg-field">${monthsFieldHtml}</div>
         <div class="pkg-field">
           <label>Ekstra Kalemler</label>
           <table class="pkg-extras-table"><tbody id="pkg-extras-body">${extrasHtml}</tbody></table>
@@ -1790,6 +1909,7 @@
         </div>
         <div class="pkg-save-bar">
           <button class="btn-save" onclick="savePackage()">Kaydet</button>
+          <span class="edit-error" id="pkg-error"></span>
           ${id ? `<button onclick="deletePackage('${id}')" style="margin-left:auto;font-size:13px;padding:6px 12px;border:1px solid var(--expense);border-radius:6px;color:var(--expense);background:transparent;cursor:pointer;">Sil</button>` : ''}
         </div>
       </div>`;
@@ -1798,20 +1918,19 @@
     function buildPkgDetailHtml(id) {
       const pkg = state.savingsPackages.find(p => p.id === id);
       if (!pkg) return '';
-      const rate = (pkg.effectiveRate || 0) / 100;
+      const parent = pkgParent(pkg);
+      const chain = pkgChain(pkg);
       let rows = '';
       let total = 0;
-      (pkg.months || []).forEach(key => {
+      pkgMonthRows(pkg).forEach(({ key, available, contrib, short }) => {
         const [y, m] = key.split('-');
         const label = `${MONTHS[parseInt(m, 10) - 1]} ${y}`;
-        const rem = pkgMonthRemaining(key);
-        const contrib = rem * rate;
         total += contrib;
         const rc = contrib >= 0 ? 'var(--income)' : 'var(--expense)';
+        const warn = short ? '<span title="Bu ayın kalanı yetersiz" style="color:var(--expense);margin-right:4px;">⚠</span>' : '';
         rows += `<tr>
           <td>${label}</td>
-          <td style="text-align:right;color:var(--text-muted)">${fmt(rem)}</td>
-          <td style="text-align:right">${pkg.effectiveRate}%</td>
+          <td style="text-align:right;color:${available < 0 ? 'var(--expense)' : 'var(--text-muted)'}">${warn}${fmt(available)}</td>
           <td style="text-align:right;font-weight:600;color:${rc}">${fmt(contrib)}</td>
         </tr>`;
       });
@@ -1821,31 +1940,62 @@
         rows += `<tr>
           <td>${escHtml(x.label || '—')}</td>
           <td style="text-align:right;color:var(--text-muted)">—</td>
-          <td style="text-align:right">—</td>
           <td style="text-align:right;font-weight:600;color:var(--income)">${fmt(x.amount || 0)}</td>
         </tr>`;
       });
       const tc = total >= 0 ? 'var(--remaining)' : 'var(--expense)';
+      const btnStyle = 'font-size:12px;padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);cursor:pointer;';
+
+      let chainHtml = '';
+      if (chain.length > 1) {
+        const chainTotal = pkgChainTotal(pkg);
+        const chainRows = chain.map((p, depth) => {
+          const t = pkgTotal(p);
+          return `<tr onclick="pkgSelectItem('${p.id}')" style="cursor:pointer;${p.id === id ? 'font-weight:700;' : ''}">
+            <td style="padding-left:${12 + depth * 14}px;">${depth ? '↳ ' : ''}${escHtml(p.name)}</td>
+            <td style="text-align:right;color:${t >= 0 ? 'var(--income)' : 'var(--expense)'}">${fmt(t)}</td>
+          </tr>`;
+        }).join('');
+        chainHtml = `
+          <div class="section-card" style="overflow-x:auto;margin-top:16px;">
+            <table class="pkg-detail-table">
+              <thead><tr><th>Zincir Özeti</th><th style="text-align:right">Toplam</th></tr></thead>
+              <tbody>${chainRows}</tbody>
+              <tfoot><tr style="background:var(--bg);">
+                <td style="padding:10px 12px;font-weight:700;">Genel Toplam</td>
+                <td style="padding:10px 12px;text-align:right;font-size:16px;font-weight:700;color:${chainTotal >= 0 ? 'var(--remaining)' : 'var(--expense)'}">${fmt(chainTotal)}</td>
+              </tr></tfoot>
+            </table>
+          </div>`;
+      }
+
       return `<div class="pkg-editor">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
           <h3 style="font-size:15px;font-weight:700;">📋 ${escHtml(pkg.name)}</h3>
-          <button onclick="pkgOpenEditor('${id}')" style="font-size:12px;padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);cursor:pointer;">✏️ Düzenle</button>
+          <div style="display:flex;gap:6px;">
+            ${pkgChild(pkg) ? '' : `<button onclick="pkgNewChild('${id}')" style="${btnStyle}">+ Alt Paket Ekle</button>`}
+            <button onclick="pkgOpenEditor('${id}')" style="${btnStyle}">✏️ Düzenle</button>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">
+          ${pkg.mode === 'fixed' ? `Sabit: <strong>${pkgRateLabel(pkg)}</strong> / ay` : `Oran: <strong>${pkgRateLabel(pkg)}</strong>`}
+          ${parent ? ` · ↳ Üst paket: <a href="#" onclick="event.preventDefault();pkgSelectItem('${parent.id}')" style="color:var(--remaining);">${escHtml(parent.name)}</a>` : ''}
         </div>
         <div class="section-card" style="overflow-x:auto;">
-          <table class="pkg-detail-table" style="min-width:320px;">
+          <table class="pkg-detail-table">
             <thead><tr>
               <th>Kalem</th>
-              <th style="text-align:right">Kalan</th>
-              <th style="text-align:right">Oran</th>
+              <th style="text-align:right">Kullanılabilir</th>
               <th style="text-align:right">Katkı</th>
             </tr></thead>
-            <tbody>${rows || '<tr><td colspan="4" style="color:var(--text-muted);padding:16px;">Kalem yok.</td></tr>'}</tbody>
+            <tbody>${rows || '<tr><td colspan="3" style="color:var(--text-muted);padding:16px;">Kalem yok.</td></tr>'}</tbody>
             <tfoot><tr style="background:var(--bg);">
-              <td colspan="3" style="padding:10px 12px;font-weight:700;">Toplam</td>
+              <td colspan="2" style="padding:10px 12px;font-weight:700;">Toplam</td>
               <td style="padding:10px 12px;text-align:right;font-size:16px;font-weight:700;color:${tc}">${fmt(total)}</td>
             </tfoot>
           </table>
         </div>
+        ${chainHtml}
       </div>`;
     }
 
@@ -1869,9 +2019,18 @@
     }
 
     function savePackage() {
+      const errEl = document.getElementById('pkg-error');
       const name = document.getElementById('pkg-name').value.trim() || 'İsimsiz Paket';
+      const mode = document.querySelector('.pkg-mode.active').dataset.mode;
       const effectiveRate = parseFloat(document.getElementById('pkg-rate').value) || 0;
-      const months = Array.from(document.querySelectorAll('.pkg-month-check input:checked')).map(el => el.value);
+      const fixedRaw = parseAmountInput(document.getElementById('pkg-fixed').value);
+      if (mode === 'rate' && (effectiveRate < 0 || effectiveRate > 100)) { errEl.textContent = 'Oran 0 ile 100 arasında olmalı.'; return; }
+      if (mode === 'fixed' && (isNaN(fixedRaw) || fixedRaw < 0)) { errEl.textContent = 'Geçerli bir sabit tutar girin (≥ 0).'; return; }
+      const fixedAmount = isNaN(fixedRaw) ? 0 : fixedRaw;
+      const existing = editingPkgId ? state.savingsPackages.find(p => p.id === editingPkgId) : null;
+      const parentId = existing ? (existing.parentId || null) : newPkgParentId;
+      // child packages take their months from the chain's root
+      const months = parentId ? [] : Array.from(document.querySelectorAll('.pkg-month-check input:checked')).map(el => el.value);
       const extraRows = document.getElementById('pkg-extras-body').rows;
       const extraItems = [];
       for (const row of extraRows) {
@@ -1880,22 +2039,31 @@
         const amount = parseFloat(inputs[1].value) || 0;
         if (label || amount) extraItems.push({ label, amount });
       }
-      if (editingPkgId) {
-        const pkg = state.savingsPackages.find(p => p.id === editingPkgId);
-        if (pkg) Object.assign(pkg, { name, effectiveRate, months, extraItems });
+      if (existing) {
+        Object.assign(existing, { name, mode, effectiveRate, fixedAmount, months, extraItems });
       } else {
-        const pkg = { id: Date.now().toString(36), name, effectiveRate, months, extraItems };
+        const pkg = { id: Date.now().toString(36), name, mode, effectiveRate, fixedAmount, months, extraItems, parentId };
         state.savingsPackages.push(pkg);
         editingPkgId = pkg.id;
       }
+      newPkgParentId = null;
       saveState();
       pkgDetailId = null;
       renderPackagesPage();
     }
 
     function deletePackage(id) {
-      if (!confirm('Bu paketi silmek istediğinizden emin misiniz?')) return;
-      state.savingsPackages = state.savingsPackages.filter(p => p.id !== id);
+      const pkg = state.savingsPackages.find(p => p.id === id);
+      if (!pkg) return;
+      const chain = pkgChain(pkg);
+      const doomed = chain.slice(chain.indexOf(pkg)); // the package and everything below it
+      const below = doomed.length - 1;
+      const msg = below
+        ? `Bu paket ve altındaki ${below} paket silinecek. Emin misiniz?`
+        : 'Bu paketi silmek istediğinizden emin misiniz?';
+      if (!confirm(msg)) return;
+      const ids = new Set(doomed.map(p => p.id));
+      state.savingsPackages = state.savingsPackages.filter(p => !ids.has(p.id));
       editingPkgId = state.savingsPackages.length ? state.savingsPackages[0].id : null;
       pkgDetailId = null;
       saveState();

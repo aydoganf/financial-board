@@ -56,9 +56,10 @@ available(Pi, k) = available(Pi−1, k) − contrib(Pi−1, k)
 - Doğrulama (kaydette): oran 0–100; sabit tutar geçerli ve ≥ 0. Hata kaydet çubuğunda gösterilir.
 
 ### Detay
-- Başlık altında, alt paketse: "↳ Üst paket: *Ad*".
+- Başlık altında bilgi satırı: `Oran: 50%` ya da `Sabit: ₺50.000,00 / ay`; alt paketse ` · ↳ Üst paket: *Ad*` (tıklanabilir).
 - Zincirin son paketiyse **+ Alt Paket Ekle** butonu (Düzenle'nin yanında).
-- Tablo: `Kalem | Kullanılabilir | Oran / Sabit | Katkı`; ⚠ olan aylarda kullanılabilir hücresinde ⚠ (title: "Bu ayın kalanı yetersiz"). Ekstra kalemler ve Toplam.
+- Tablo: `Kalem | Kullanılabilir | Katkı`; ⚠ olan aylarda kullanılabilir hücresinde ⚠ (title: "Bu ayın kalanı yetersiz"). Ekstra kalemler ve Toplam. (Oran/sabit her satırda aynı olduğu için sütun yerine bilgi satırında bir kez gösterilir — 375px'te dört sütunlu tablo taşıyordu.)
+- Mobil: düzenleyici padding 16px, tablo hücrelerinde yatay padding 6px.
 - Zincirde 1'den fazla paket varsa **Zincir Özeti** kartı: her paket (girintili, mevcut paket kalın, tıklanınca o pakete gider) ve toplamı; altta **Genel Toplam**. Zincirdeki her paketin detayında aynı özet.
 
 ### Silme
