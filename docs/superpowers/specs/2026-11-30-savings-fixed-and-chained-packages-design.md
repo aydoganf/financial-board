@@ -59,9 +59,9 @@ available(Pi, k) = available(Pi−1, k) − contrib(Pi−1, k)
 ### Detay
 - Başlık altında bilgi satırı: `Oran: 50%` ya da `Sabit: ₺50.000,00 / ay`; alt paketse ` · ↳ Üst paket: *Ad*` (tıklanabilir).
 - Zincirin son paketiyse **+ Alt Paket Ekle** butonu (Düzenle'nin yanında).
-- Tablo: `Kalem | Kullanılabilir | Katkı`; ⚠ olan aylarda kullanılabilir hücresinde ⚠ (title: "Bu ayın kalanı yetersiz"). Ekstra kalemler ve Toplam. (Oran/sabit her satırda aynı olduğu için sütun yerine bilgi satırında bir kez gösterilir — 375px'te dört sütunlu tablo taşıyordu.)
+- Tablo: `Kalem | Kullanılabilir | Genel Kalan Miktar | Katkı`; ⚠ olan aylarda kullanılabilir hücresinde ⚠ (title: "Bu ayın kalanı yetersiz"). Ekstra kalemler ve Toplam. (Oran/sabit her satırda aynı olduğu için sütun yerine bilgi satırında bir kez gösterilir — 375px'te dört sütunlu tablo taşıyordu.)
 - Mobil: düzenleyici padding 16px, tablo hücrelerinde yatay padding 6px.
-- **Genel Kalan Miktar** sütunu (Katkı'dan sonra): ay bazında `ayın kalanı − bu zincirdeki paketlerin o ay ayırdığı katkıların toplamı` (o ayı seçmemiş alt paketler sayılmaz; zincir dışındaki paketler düşülmez). Negatifse kırmızı; ekstra kalem satırlarında `—`. Zincirdeki her paketin detayında aynı ay için aynı değer. Mobilde bu sütun kart içinde yatay kaydırılarak görülür.
+- **Genel Kalan Miktar** sütunu (Kullanılabilir ile Katkı arasında): ay bazında `ayın kalanı − bu zincirdeki paketlerin o ay ayırdığı katkıların toplamı` (o ayı seçmemiş alt paketler sayılmaz; zincir dışındaki paketler düşülmez). Negatifse kırmızı; ekstra kalem satırlarında `—`. Zincirdeki her paketin detayında aynı ay için aynı değer. Mobilde son sütun (Katkı) kart içinde yatay kaydırılarak görülür.
 - Zincirde 1'den fazla paket varsa **Zincir Özeti** kartı: her paket (girintili, mevcut paket kalın, tıklanınca o pakete gider) ve toplamı; altta **Genel Toplam**. Zincirdeki her paketin detayında aynı özet.
 
 ### Silme
