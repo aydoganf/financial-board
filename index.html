@@ -1691,9 +1691,15 @@
       return chain;
     }
 
-    // child packages take their months from the chain's root
+    // A child package uses the months it picked from its parent's months (a month the parent
+    // drops is dropped here too). Children saved before month picking existed have no months
+    // and use all of the parent's.
     function pkgMonthKeys(pkg) {
-      return pkgAncestry(pkg)[0].months || [];
+      const parent = pkgParent(pkg);
+      if (!parent) return pkg.months || [];
+      const parentKeys = pkgMonthKeys(parent);
+      const own = pkg.months || [];
+      return own.length ? parentKeys.filter(k => own.includes(k)) : parentKeys;
     }
 
     function pkgContribution(pkg, available) {
@@ -1843,20 +1849,26 @@
         </label>`;
       }).join('');
 
-      // child packages don't pick months: they show what is left for them after the chain above
+      // child packages pick from their parent's months; amounts show what is left after the chain above
       let monthsFieldHtml;
       if (parent) {
         const avail = pkgAvailableAfter(parent);
+        const selected = pkg ? pkgMonthKeys(pkg) : avail.map(a => a.key); // new child: all checked
         const availHtml = avail.map(({ key, value }) => {
           const [y, m] = key.split('-');
-          return `<div class="pkg-month-check" style="cursor:default;">
+          const checked = selected.includes(key);
+          return `<label class="pkg-month-check${checked ? ' checked' : ''}">
+            <input type="checkbox" value="${key}" ${checked ? 'checked' : ''} onchange="togglePkgMonthCheck(this)">
             <span>${MONTHS[parseInt(m, 10) - 1]} ${y}</span>
             <span class="pkg-month-remaining" style="color:${value >= 0 ? 'var(--income)' : 'var(--expense)'}">${fmt(value)}</span>
-          </div>`;
+          </label>`;
         }).join('');
         monthsFieldHtml = `
-          <label>Aylar</label>
-          <div class="pkg-inherit-note">Aylar üst paketten gelir: <strong>${escHtml(parent.name)}</strong> — tutarlar bu pakete kalan kullanılabilir miktardır.</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:4px;">
+            <span>Dahil Edilecek Aylar</span>
+            ${avail.length ? `<button type="button" id="pkg-toggle-all" onclick="toggleAllPkgMonths()" style="font-size:12px;font-weight:500;color:var(--remaining);">${avail.every(a => selected.includes(a.key)) ? 'Tümünü kaldır' : 'Tümünü seç'}</button>` : ''}
+          </div>
+          <div class="pkg-inherit-note">Üst paketin (<strong>${escHtml(parent.name)}</strong>) aylarından seç — tutarlar bu pakete kalan kullanılabilir miktardır.</div>
           ${avail.length ? `<div class="pkg-months-grid">${availHtml}</div>` : '<div style="font-size:12px;color:var(--text-muted);">Üst pakette seçili ay yok.</div>'}`;
       } else {
         monthsFieldHtml = `
@@ -2006,6 +2018,21 @@
 
     function togglePkgMonthCheck(el) {
       el.closest('label').classList.toggle('checked', el.checked);
+      updatePkgToggleAllLabel();
+    }
+
+    function updatePkgToggleAllLabel() {
+      const btn = document.getElementById('pkg-toggle-all');
+      if (!btn) return;
+      const boxes = [...document.querySelectorAll('.pkg-month-check input')];
+      btn.textContent = boxes.every(b => b.checked) ? 'Tümünü kaldır' : 'Tümünü seç';
+    }
+
+    function toggleAllPkgMonths() {
+      const boxes = [...document.querySelectorAll('.pkg-month-check input')];
+      const check = !boxes.every(b => b.checked);
+      boxes.forEach(b => { b.checked = check; b.closest('label').classList.toggle('checked', check); });
+      updatePkgToggleAllLabel();
     }
 
     function addPkgExtra() {
@@ -2029,8 +2056,9 @@
       const fixedAmount = isNaN(fixedRaw) ? 0 : fixedRaw;
       const existing = editingPkgId ? state.savingsPackages.find(p => p.id === editingPkgId) : null;
       const parentId = existing ? (existing.parentId || null) : newPkgParentId;
-      // child packages take their months from the chain's root
-      const months = parentId ? [] : Array.from(document.querySelectorAll('.pkg-month-check input:checked')).map(el => el.value);
+      const months = Array.from(document.querySelectorAll('.pkg-month-check input:checked')).map(el => el.value);
+      // an empty list on a child means "all of the parent's months" (legacy), so require a pick
+      if (parentId && !months.length) { errEl.textContent = 'En az bir ay seçin.'; return; }
       const extraRows = document.getElementById('pkg-extras-body').rows;
       const extraItems = [];
       for (const row of extraRows) {

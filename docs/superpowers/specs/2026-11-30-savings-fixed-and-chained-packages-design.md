@@ -4,7 +4,7 @@ Date: 2026-11-30
 ## Overview
 
 1. Paket birikimi **oran (%)** ya da **sabit tutar (₺)** ile tanımlanabilir. Sabit modda her seçili ay için sabit tutar katkı sayılır.
-2. Bir pakete **bağımlı alt paket** oluşturulabilir. Alt paket ayları üst paketten alır (değiştirilemez); her ay, üst paketlerin katkısı düşüldükten sonra kalan tutar üzerinden kendi oranı ya da sabit tutarıyla hesaplanır. Paketler ayrı ayrı ve zincirin genel toplamı olarak görülür.
+2. Bir pakete **bağımlı alt paket** oluşturulabilir. Alt paket, üst paketin aylarından dilediklerini seçer; seçtiği her ay, üst paketlerin katkısı düşüldükten sonra kalan tutar üzerinden kendi oranı ya da sabit tutarıyla hesaplanır. Paketler ayrı ayrı ve zincirin genel toplamı olarak görülür.
 
 ## Veri Modeli
 
@@ -13,7 +13,7 @@ Date: 2026-11-30
   mode: 'rate' | 'fixed',      // yoksa 'rate'
   effectiveRate: number,       // oran modunda kullanılır; sabit modda da saklanır (geri dönünce korunur)
   fixedAmount: number,         // sabit modda kullanılır; yoksa 0
-  months: string[],            // yalnızca ana pakette anlamlı; alt pakette []
+  months: string[],            // ana pakette seçili aylar; alt pakette üst paketin aylarından seçilenler ([] = eski kayıt → üstün tüm ayları)
   extraItems: [{ label, amount }],
   parentId: string | null }    // yoksa null (ana paket)
 ```
@@ -23,7 +23,8 @@ Mevcut paketler migration gerektirmez: `mode` yok → oran, `parentId` yok → a
 ## Yapı: Tek Zincir
 
 - Her paketin en fazla **bir** alt paketi olur; alt paketin de alt paketi olabilir (Ev → Mobilya → Tatil).
-- Alt paketin ayları her zaman zincirin en üstündeki (kök) paketin `months` listesidir. Kökün ayları değişince zincir izler.
+- Alt paketin etkin ayları = kendi `months`'u ∩ üst paketin etkin ayları (üst paketin sırasıyla). Üst paket bir ayı çıkarırsa alt paketten de düşer.
+- Ay seçimi eklenmeden önce kaydedilmiş alt paketlerde `months` boştur → üst paketin tüm ayları (toplamları değişmez). Yeni kayıtta alt paket için en az bir ay seçmek zorunludur, böylece boş liste yalnızca eski kayıtlarda kalır.
 - Üst paketi bulunamayan paket (ör. dışarıdan bozuk veri) kök gibi davranır.
 
 ## Hesaplama
@@ -51,7 +52,7 @@ available(Pi, k) = available(Pi−1, k) − contrib(Pi−1, k)
 ### Düzenleyici
 - **Birikim Türü:** `Oran (%) | Sabit Tutar (₺)` segment seçici. Oran → mevcut sayı alanı (0–100). Sabit → biçimli tutar alanı (`fmtAmountInput`/`parseAmountInput` + `onAmount*` işleyicileri).
 - **Ana pakette:** ay listesi bugünkü gibi (geçmiş aylar gizli, pakette seçili olanlar hariç).
-- **Alt pakette:** ay seçimi yok. Bilgi: "Aylar üst paketten gelir: *Üst Paket Adı*" ve her ay için bu pakete kalan kullanılabilir tutar (üst zincirin katkıları düşülmüş). Üst pakette ay yoksa "Üst pakette seçili ay yok."
+- **Alt pakette:** üst paketin aylarından seçim (onay kutuları). Not: "Üst paketin (*Ad*) aylarından seç"; her ayın yanında bu pakete kalan kullanılabilir tutar (üst zincirin katkıları düşülmüş). Yeni alt pakette hepsi seçili gelir; `Tümünü kaldır / seç` kestirmesi. Üst pakette ay yoksa "Üst pakette seçili ay yok." Hiç ay seçilmeden kaydedilemez ("En az bir ay seçin.").
 - Yeni alt paket düzenleyicisinin başlığı: "Yeni Alt Paket".
 - Doğrulama (kaydette): oran 0–100; sabit tutar geçerli ve ≥ 0. Hata kaydet çubuğunda gösterilir.
 
@@ -74,8 +75,8 @@ Mevcut paketi başka paketin altına taşıma, alt paketi köke çevirme, bir pa
 1. Eski formatlı paket (mode/parentId yok) oran modunda açılır, toplamı değişmez.
 2. Sabit mod: 9 ay × ₺50.000 = ₺450.000 (+ ekstralar); kalanı yetmeyen ayda ⚠.
 3. Mod değiştirip kaydetme; oran/sabit değeri diğer moda geçince korunur.
-4. Alt paket: aylar kökten gelir, düzenleyicide kullanılabilir tutarlar = kalan − üst katkı; oran ve sabit modla doğru toplam.
+4. Alt paket: üst paketin aylarından bir alt küme seçilir, düzenleyicide kullanılabilir tutarlar = kalan − üst katkı; oran ve sabit modla doğru toplam.
 5. 3 halkalı zincir: her halka üstündekilerin katkısını düşer; Zincir Özeti ve Genel Toplam doğru.
-6. Kökün aylarını değiştir → alt paketler izler.
+6. Üst paketten ay çıkar → alt paketlerden de düşer; eski (months boş) alt paket toplamı değişmez.
 7. Ortadaki paketi sil → altındakiler de silinir (onay metni doğru).
 8. Doğrulama hataları; 375px mobil görünüm.
