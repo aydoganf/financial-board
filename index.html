@@ -17,7 +17,7 @@
       --remaining: #2563eb;
       --sidebar-w: 210px;
     }
-    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
     #topbar { height: 52px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 16px; gap: 12px; flex-shrink: 0; }
     #topbar h1 { font-size: 16px; font-weight: 700; flex: 1; }
     #main { display: flex; flex: 1; overflow: hidden; }
@@ -183,6 +183,7 @@
         top: 52px;
         left: calc(-1 * var(--sidebar-w));
         height: calc(100vh - 52px);
+        height: calc(100dvh - 52px);
         z-index: 200;
         transition: left .25s ease;
         box-shadow: 2px 0 12px rgba(0,0,0,.15);
