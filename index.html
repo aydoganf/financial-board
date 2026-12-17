@@ -207,9 +207,8 @@
     .pkg-field .amount-field { display: flex; max-width: 220px; }
     .pkg-field .amount-field input { padding-left: 22px; }
     /* Debts */
-    .debt-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-    .debt-total { padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--text-muted); }
-    .debt-total strong { font-size: 14px; font-weight: 800; }
+    .pkg-field .amount-field.no-prefix input { padding-left: 10px; }
+    .debt-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
     .debt-item { display: block; width: 100%; text-align: left; padding: 10px 16px; border-left: 3px solid transparent; }
     .debt-item:hover { background: var(--bg); }
     .debt-item.active { border-left-color: var(--brand); background: var(--soft); }
@@ -1523,6 +1522,32 @@
     let selectedDebtId = null;
     let debtEditing = null; // null | 'new' | id of the debt being edited
     const DEBT_LABEL = { lent: 'Verdim', borrowed: 'Aldım' };
+    // Currencies show a symbol; gold is counted in grams or coins
+    const DEBT_UNITS = {
+      TRY: { label: 'TL', symbol: '₺' },
+      USD: { label: 'Dolar', symbol: '$' },
+      EUR: { label: 'Euro', symbol: '€' },
+      GRAM: { label: 'Gram altın', suffix: 'gr altın' },
+      CEYREK: { label: 'Çeyrek altın', suffix: 'çeyrek altın' },
+      YARIM: { label: 'Yarım altın', suffix: 'yarım altın' },
+      TAM: { label: 'Tam altın', suffix: 'tam altın' },
+    };
+    const debtUnit = d => (DEBT_UNITS[d.unit] ? d.unit : 'TRY'); // debts saved before units are TL
+
+    function fmtDebt(n, unit) {
+      const u = DEBT_UNITS[unit] || DEBT_UNITS.TRY;
+      return u.symbol
+        ? u.symbol + Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : `${Number(n).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ${u.suffix}`;
+    }
+
+    // Amount input with the unit's symbol in front, or the unit named in the label for gold
+    function debtAmountField(id, unit, value = '') {
+      const u = DEBT_UNITS[unit];
+      return `<label for="${id}" id="${id}-label">Tutar${u.suffix ? ` (${u.suffix})` : ''}</label>
+        <span class="amount-field${u.symbol ? '' : ' no-prefix'}" id="${id}-field"><span class="amount-prefix" id="${id}-prefix">${u.symbol || ''}</span><input id="${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${value}"
+          onbeforeinput="onAmountBeforeInput(event)" oninput="onAmountInput(event)" onblur="onAmountBlur(this)" onkeydown="onAmountKeydown(event)"></span>`;
+    }
     const PAYMENT_LABEL = { lent: 'Geri aldım', borrowed: 'Geri ödedim' };
 
     function todayKey() {
@@ -1568,20 +1593,17 @@
 
     function renderDebtsPage() {
       const debts = listDebts();
-      const openOf = dir => state.debts.filter(d => d.direction === dir && !isDebtClosed(d));
-      const receivable = openOf('lent').reduce((sum, d) => sum + debtRemaining(d), 0);
-      const payable = openOf('borrowed').reduce((sum, d) => sum + debtRemaining(d), 0);
       const filters = [['open', 'Açık'], ['closed', 'Kapanan'], ['all', 'Tümü']];
       const emptyText = { open: 'Açık borç yok.', closed: 'Kapanan borç yok.', all: 'Henüz borç yok.' }[debtFilter];
       const listHtml = debts.length ? debts.map(d => `
         <button class="debt-item${d.id === selectedDebtId && !debtEditing ? ' active' : ''}" onclick="selectDebt('${d.id}')">
           <span class="debt-item-top">
             <span class="debt-person">${escHtml(d.person)}</span>
-            <span class="debt-remaining" style="color:var(--${d.direction === 'lent' ? 'income' : 'expense'})">${fmt(Math.max(0, debtRemaining(d)))}</span>
+            <span class="debt-remaining" style="color:var(--${d.direction === 'lent' ? 'income' : 'expense'})">${fmtDebt(Math.max(0, debtRemaining(d)), debtUnit(d))}</span>
           </span>
           <span class="debt-item-meta">
             <span class="debt-dir ${d.direction}">${DEBT_LABEL[d.direction]}</span>
-            <span>${fmt(d.amount)}${d.dueDate ? ' · vade ' + fmtDate(d.dueDate) : ''}</span>
+            <span>${fmtDebt(d.amount, debtUnit(d))}${d.dueDate ? ' · vade ' + fmtDate(d.dueDate) : ''}</span>
             ${debtBadges(d)}
           </span>
         </button>`).join('') : `<div class="search-empty">${emptyText}</div>`;
@@ -1596,10 +1618,6 @@
           <div class="pkg-page-left debt-left">
             <div class="pkg-page-left-header">
               <span style="font-size:15px;font-weight:700;">Borçlar</span>
-              <div class="debt-totals">
-                <div class="debt-total">Alacaklarım<strong style="color:var(--income)">${fmt(receivable)}</strong></div>
-                <div class="debt-total">Borçlarım<strong style="color:var(--expense)">${fmt(payable)}</strong></div>
-              </div>
               <div class="search-kinds" role="group" aria-label="Filtre">
                 ${filters.map(([f, label]) => `<button class="search-kind${debtFilter === f ? ' active' : ''}" onclick="setDebtFilter('${f}')">${label}</button>`).join('')}
               </div>
@@ -1615,23 +1633,22 @@
       const paid = debtPaid(d);
       const remaining = debtRemaining(d);
       const closed = isDebtClosed(d);
+      const unit = debtUnit(d);
       const pct = d.amount > 0 ? Math.min(100, Math.round(paid / d.amount * 100)) : 0;
       const payments = [...d.payments].sort((a, b) => a.date.localeCompare(b.date));
       const rows = payments.length ? payments.map(p => `
         <div class="debt-pay-row">
           <span class="debt-pay-date">${fmtDate(p.date)}</span>
           <span class="debt-pay-note">${escHtml(p.note || PAYMENT_LABEL[d.direction])}</span>
-          <span class="debt-pay-amount">${fmt(p.amount)}</span>
+          <span class="debt-pay-amount">${fmtDebt(p.amount, unit)}</span>
           <button class="type-del-btn" onclick="deletePayment('${d.id}', '${p.id}')" aria-label="Ödemeyi sil" title="Ödemeyi sil">${ICON.trash}</button>
         </div>`).join('') : '<p class="debt-empty">Henüz ödeme yok.</p>';
       const payForm = closed ? '' : `
         <section class="section-card debt-card" aria-label="Ödeme ekle">
-          <div class="debt-section-head"><span>Ödeme ekle</span><span class="debt-muted">Kalan ${fmt(remaining)}</span></div>
+          <div class="debt-section-head"><span>Ödeme ekle</span><span class="debt-muted">Kalan ${fmtDebt(remaining, unit)}</span></div>
           <div class="debt-form">
             <div class="pkg-field"><label for="pay-date">Tarih</label><input type="date" id="pay-date" value="${todayKey()}"></div>
-            <div class="pkg-field"><label for="pay-amount">Tutar</label>
-              <span class="amount-field"><span class="amount-prefix">₺</span><input id="pay-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"
-                onbeforeinput="onAmountBeforeInput(event)" oninput="onAmountInput(event)" onblur="onAmountBlur(this)" onkeydown="onAmountKeydown(event)"></span></div>
+            <div class="pkg-field">${debtAmountField('pay-amount', unit)}</div>
             <div class="pkg-field"><label for="pay-note">Not</label><input type="text" id="pay-note" placeholder="Opsiyonel"></div>
             <div><button class="btn-save" onclick="addPayment('${d.id}')">${PAYMENT_LABEL[d.direction]} olarak ekle</button></div>
           </div>
@@ -1650,9 +1667,9 @@
           </div>
         </div>
         <div class="debt-stats">
-          <div class="debt-stat"><span>Tutar</span><strong>${fmt(d.amount)}</strong></div>
-          <div class="debt-stat"><span>${PAYMENT_LABEL[d.direction]}</span><strong>${fmt(paid)}</strong></div>
-          <div class="debt-stat"><span>Kalan</span><strong style="color:var(--${d.direction === 'lent' ? 'income' : 'expense'})">${fmt(Math.max(0, remaining))}</strong></div>
+          <div class="debt-stat"><span>Tutar</span><strong>${fmtDebt(d.amount, unit)}</strong></div>
+          <div class="debt-stat"><span>${PAYMENT_LABEL[d.direction]}</span><strong>${fmtDebt(paid, unit)}</strong></div>
+          <div class="debt-stat"><span>Kalan</span><strong style="color:var(--${d.direction === 'lent' ? 'income' : 'expense'})">${fmtDebt(Math.max(0, remaining), unit)}</strong></div>
         </div>
         <div class="debt-progress" role="img" aria-label="%${pct} ödendi"><span style="width:${pct}%"></span></div>
         <dl class="debt-info">
@@ -1671,6 +1688,8 @@
     function buildDebtEditorHtml() {
       const d = debtEditing === 'new' ? null : state.debts.find(x => x.id === debtEditing);
       const dir = d ? d.direction : 'lent';
+      const unit = d ? debtUnit(d) : 'TRY';
+      const unitLocked = !!(d && d.payments.length); // payments were recorded in this unit
       return `<div class="pkg-editor">
         <button class="debt-back" onclick="cancelDebtEdit()">‹ Borçlar</button>
         <h3 style="font-size:15px;font-weight:700;">${d ? 'Borcu düzenle' : 'Yeni borç'}</h3>
@@ -1682,9 +1701,16 @@
           </div>
         </div>
         <div class="pkg-field"><label for="debt-person" id="debt-person-label">${dir === 'lent' ? 'Kime verdim' : 'Kimden aldım'}</label><input type="text" id="debt-person" value="${escHtml(d ? d.person : '')}" placeholder="örn. Ahmet"></div>
-        <div class="pkg-field"><label for="debt-amount">Tutar</label>
-          <span class="amount-field"><span class="amount-prefix">₺</span><input id="debt-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${d ? fmtAmountInput(d.amount) : ''}"
-            onbeforeinput="onAmountBeforeInput(event)" oninput="onAmountInput(event)" onblur="onAmountBlur(this)" onkeydown="onAmountKeydown(event)"></span></div>
+        <div class="debt-form-row">
+          <div class="pkg-field">${debtAmountField('debt-amount', unit, d ? fmtAmountInput(d.amount) : '')}</div>
+          <div class="pkg-field">
+            <label for="debt-unit">Birim</label>
+            <select id="debt-unit" onchange="setDebtUnit(this.value)"${unitLocked ? ' disabled' : ''}>
+              ${Object.entries(DEBT_UNITS).map(([k, u]) => `<option value="${k}"${k === unit ? ' selected' : ''}>${u.label}</option>`).join('')}
+            </select>
+            ${unitLocked ? '<div class="debt-hint">Ödemesi olan borcun birimi değiştirilemez.</div>' : ''}
+          </div>
+        </div>
         <div class="debt-form-row">
           <div class="pkg-field"><label for="debt-date">Borç tarihi</label><input type="date" id="debt-date" value="${d ? d.date : todayKey()}"></div>
           <div class="pkg-field"><label for="debt-due">Vade (opsiyonel)</label><input type="date" id="debt-due" value="${d ? d.dueDate : ''}"></div>
@@ -1715,6 +1741,13 @@
       document.getElementById('debt-person-label').textContent = dir === 'lent' ? 'Kime verdim' : 'Kimden aldım';
     }
 
+    function setDebtUnit(unit) {
+      const u = DEBT_UNITS[unit];
+      document.getElementById('debt-amount-label').textContent = 'Tutar' + (u.suffix ? ` (${u.suffix})` : '');
+      document.getElementById('debt-amount-prefix').textContent = u.symbol || '';
+      document.getElementById('debt-amount-field').classList.toggle('no-prefix', !u.symbol);
+    }
+
     function saveDebt() {
       const err = document.getElementById('debt-error');
       const direction = document.querySelector('.debt-dir-btn.active').dataset.dir;
@@ -1724,14 +1757,15 @@
       const dueDate = document.getElementById('debt-due').value;
       const note = document.getElementById('debt-note').value.trim();
       const existing = debtEditing === 'new' ? null : state.debts.find(d => d.id === debtEditing);
+      const unit = existing && existing.payments.length ? debtUnit(existing) : document.getElementById('debt-unit').value;
       if (!person) { err.textContent = 'Kişi adı boş bırakılamaz.'; return; }
       if (isNaN(amount) || amount <= 0) { err.textContent = 'Geçerli bir tutar girin (> 0).'; return; }
       if (!date) { err.textContent = 'Borç tarihini girin.'; return; }
-      if (existing && amount < debtPaid(existing)) { err.textContent = `Tutar yapılan ödemelerden (${fmt(debtPaid(existing))}) az olamaz.`; return; }
+      if (existing && amount < debtPaid(existing)) { err.textContent = `Tutar yapılan ödemelerden (${fmtDebt(debtPaid(existing), unit)}) az olamaz.`; return; }
       if (existing) {
-        Object.assign(existing, { direction, person, amount, date, dueDate, note });
+        Object.assign(existing, { direction, person, amount, unit, date, dueDate, note });
       } else {
-        const debt = { id: uuid(), direction, person, amount, date, dueDate, note, payments: [] };
+        const debt = { id: uuid(), direction, person, amount, unit, date, dueDate, note, payments: [] };
         state.debts.push(debt);
         selectedDebtId = debt.id;
         if (debtFilter === 'closed') debtFilter = 'open';
@@ -1761,7 +1795,7 @@
       const remaining = debtRemaining(d);
       if (!date) { err.textContent = 'Ödeme tarihini girin.'; return; }
       if (isNaN(amount) || amount <= 0) { err.textContent = 'Geçerli bir tutar girin (> 0).'; return; }
-      if (amount > remaining) { err.textContent = `Kalan tutardan (${fmt(remaining)}) fazla olamaz.`; return; }
+      if (amount > remaining) { err.textContent = `Kalan tutardan (${fmtDebt(remaining, debtUnit(d))}) fazla olamaz.`; return; }
       d.payments.push({ id: uuid(), date, amount, note });
       saveState();
       renderDebtsPage();

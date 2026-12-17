@@ -10,10 +10,11 @@ Verilen ve alınan borçları, vadelerini ve parçalı ödemelerini izleyen yeni
 `state.debts: Debt[]`
 
 ```js
-Debt    = { id, direction: 'lent' | 'borrowed', person, amount, date, dueDate, note, payments: Payment[] }
+Debt    = { id, direction: 'lent' | 'borrowed', person, amount, unit, date, dueDate, note, payments: Payment[] }
 Payment = { id, date, amount, note }
 ```
 
+- `unit`: `TRY` | `USD` | `EUR` | `GRAM` | `CEYREK` | `YARIM` | `TAM` (TL, Dolar, Euro, Gram/Çeyrek/Yarım/Tam altın). Yoksa `TRY` (birimden önce kaydedilmiş borçlar). Ödemeler borcun birimindedir. Biçim: `₺1.250,00`, `$1.250,00`, `€1.250,00`; altın `12,5 gr altın`, `3 çeyrek altın` (en çok 2 ondalık, gereksiz sıfırsız). Ödemesi olan borcun birimi değiştirilemez (seçici pasif + açıklama).
 - `lent` = **Verdim** (karşı taraf bana borçlu, alacak), `borrowed` = **Aldım** (ben borçluyum).
 - `date`, `dueDate`: `YYYY-MM-DD`; `dueDate` boş olabilir (`''`).
 - `paid = Σ payments.amount`, `remaining = amount − paid`; `remaining ≤ 0` → **Kapandı**.
@@ -31,12 +32,12 @@ Payment = { id, date, amount, note }
 
 `.pkg-page` iki panel düzeni (`.debt-page`):
 
-- **Sol**: başlık "Borçlar"; iki özet kutusu — **Alacaklarım** (açık `lent` kalan toplamı, `--income`) ve **Borçlarım** (açık `borrowed` kalan toplamı, `--expense`); **Açık / Kapanan / Tümü** filtresi (varsayılan Açık); liste; altta **+ Yeni borç**.
+- **Sol**: başlık "Borçlar"; **Açık / Kapanan / Tümü** filtresi (birimler karışık olduğu için genel Alacaklarım/Borçlarım toplamı gösterilmez) (varsayılan Açık); liste; altta **+ Yeni borç**.
 - Liste satırı: kişi (kalın), yön etiketi (Verdim/Aldım), sağda kalan; altında "₺toplam · vade 23.10.2026" ve vade rozeti; kapalılarda "Kapandı". Sıralama: açıklar vadeye göre artan (vadesiz sonda, eşitse tarih), kapananlar son ödeme/borç tarihine göre azalan.
 - **Sağ**:
   - Seçim yok → "Bir borç seç ya da yeni borç ekle."
   - **Detay**: kişi + yön etiketi + vade rozeti; Düzenle / Sil; "Tutar · Ödenen · Kalan" üç sayı; ilerleme çubuğu; borç tarihi, vade, not; **Ödemeler** listesi (tarih, tutar, not, sil) — tarih artan; boşsa "Henüz ödeme yok."; açık borçta **ödeme ekle** formu (Tarih [bugün], Tutar [biçimli], Not, "Geri aldım/Geri ödedim olarak ekle").
-  - **Editör** (yeni/düzenle): Verdim/Aldım segmenti (yön düzenlemede de değiştirilebilir), Kişi, Tutar, Borç tarihi [bugün], Vade (ops.), Not; Kaydet / Vazgeç.
+  - **Editör** (yeni/düzenle): Verdim/Aldım segmenti (yön düzenlemede de değiştirilebilir), Kişi, Tutar + Birim, Borç tarihi [bugün], Vade (ops.), Not; Kaydet / Vazgeç.
 - State: `activeDebtsView`, `debtFilter` ('open'|'closed'|'all'), `selectedDebtId`, `debtEditing` (null | 'new' | id).
 
 ## Mobil (≤640 px)
@@ -57,7 +58,7 @@ Faiz, taksit planı, hatırlatma, ödemeyi ay sayfasına kalem yapma, aramada bo
 
 1. Yeni borç (verdim/aldım), doğrulama hataları, düzenleme (tutar < ödenen engeli), silme.
 2. Parçalı ödeme ekle/sil; kalan ve ilerleme; kalan 0 → Kapandı, filtrelerde doğru yerde; fazla ödeme engeli.
-3. Özet kutuları, sıralama, vade rozetleri (geçmiş / ≤7 gün / bugün).
+3. Birimler (TL/Dolar/Euro/altın) biçimi ve kilidi, sıralama, vade rozetleri (geçmiş / ≤7 gün / bugün).
 4. Eski yedek (debts ve savingsPackages yok) içe aktarılınca hata yok.
 5. Mobil: sekme çubuğu, Diğer › Raporlar, liste ↔ detay ↔ editör geçişleri, 320 px taşma yok.
 6. Masaüstünde diğer sayfalar etkilenmemiş; konsol hatası yok.
