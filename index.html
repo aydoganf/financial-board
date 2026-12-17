@@ -338,6 +338,7 @@
       <button class="nav-item" data-nav="search" onclick="openSearch()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Ara</button>
       <button class="nav-item" data-nav="reports" onclick="openAllTimeReport()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Raporlar</button>
       <button class="nav-item" data-nav="packages" onclick="closeSheet();openPackages()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="m12 2 9 5H3z"/></svg>Birikimler</button>
+      <button class="nav-item" data-nav="debts" onclick="openDebts()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg>Borçlar</button>
     </div>
     <div class="nav-sep"></div>
     <div class="nav-group nav-secondary">
@@ -359,7 +360,7 @@
   <nav id="tabbar" aria-label="Ana menü">
     <button class="tab-item" data-nav="months" onclick="openMonths()"><span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>Aylar</button>
     <button class="tab-item" data-nav="search" onclick="openSearch()"><span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>Ara</button>
-    <button class="tab-item" data-nav="reports" onclick="openAllTimeReport()"><span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>Raporlar</button>
+    <button class="tab-item" data-nav="debts" onclick="openDebts()"><span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg></span>Borçlar</button>
     <button class="tab-item" data-nav="packages" onclick="closeSheet();openPackages()"><span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="m12 2 9 5H3z"/></svg></span>Birikimler</button>
     <button class="tab-item" data-nav="more" onclick="openMoreSheet()"><span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>Diğer</button>
   </nav>
@@ -400,6 +401,7 @@
       upload: svgIcon('<path d="M12 3v12"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/>', 20),
       cloudDown: svgIcon('<path d="M12 13v8"/><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="m8 17 4 4 4-4"/>', 20),
       cloudUp: svgIcon('<path d="M12 13v8"/><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="m8 17 4-4 4 4"/>', 20),
+      chart: svgIcon('<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>', 20),
       settings: svgIcon('<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>', 20),
       pencilLg: svgIcon('<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>', 20),
       up: svgIcon('<path d="m18 15-6-6-6 6"/>', 20),
@@ -435,6 +437,7 @@
     let activePackagesView = false; // when true, show savings packages page
     let activeReportView = null; // null | 'all-time' — when set, show reports page
     let activeSearchView = false; // when true, show item search page
+    let activeDebtsView = false; // when true, show debts page
     let searchQuery = '';
     let searchKind = 'all'; // 'all' | 'income' | 'expense'
     let searchSelectedKey = null; // item group key: `${kind}|${normalized name}`
@@ -472,8 +475,15 @@
         expenseTypes: DEFAULT_EXPENSE_TYPES.map(t => ({ ...t })),
         months: {},
         savingsPackages: [],
+        debts: [],
       };
+      normalizeState();
+    }
+
+    // Fill in collections added after older backups / remote data were saved
+    function normalizeState() {
       if (!state.savingsPackages) state.savingsPackages = [];
+      if (!state.debts) state.debts = [];
     }
 
     function ensureMonth(key) {
@@ -504,9 +514,12 @@
       const current = activePackagesView ? 'packages'
         : activeSearchView ? 'search'
         : activeReportView ? 'reports'
+        : activeDebtsView ? 'debts'
         : 'months';
+      // on the mobile tab bar Raporlar lives under Diğer
+      const tabCurrent = moreSheetOpen || current === 'reports' ? 'more' : current;
       document.querySelectorAll('#sidebar .nav-item[data-nav], #tabbar .tab-item[data-nav]').forEach(el => {
-        const on = el.dataset.nav === (moreSheetOpen && el.closest('#tabbar') ? 'more' : current);
+        const on = el.dataset.nav === (el.closest('#tabbar') ? tabCurrent : current);
         el.classList.toggle('active', on);
         if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
       });
@@ -531,6 +544,7 @@
       activePackagesView = false;
       activeReportView = null;
       activeSearchView = false;
+      activeDebtsView = false;
       ensureMonth(key);
       renderSidebar();
       renderContent();
@@ -544,6 +558,7 @@
       activePackagesView = false;
       activeReportView = null;
       activeSearchView = false;
+      activeDebtsView = false;
       renderSidebar();
       renderContent();
     }
@@ -589,6 +604,7 @@
       const content = document.getElementById('content');
       if (activePackagesView) { renderPackagesPage(); return; }
       if (activeSearchView) { renderSearchPage(); return; }
+      if (activeDebtsView) { renderDebtsPage(); return; }
       if (activeReportView) { renderAllTimeReport(); return; }
       if (activeYearView) { renderYearView(activeYearView); return; }
       if (!activeMonth) { content.innerHTML = ''; return; }
@@ -1361,6 +1377,8 @@
 
     function openMoreSheet() {
       openSheet(`
+        ${sheetItem(ICON.chart, 'Raporlar', 'openAllTimeReport()')}
+        <div class="sheet-sep"></div>
         <div class="sheet-title">Veri</div>
         ${sheetItem(ICON.download, 'Dışa aktar', 'exportData()')}
         ${sheetItem(ICON.upload, 'İçe aktar', "document.getElementById('import-file-input').click()")}
@@ -1396,6 +1414,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         state = data.record;
+        normalizeState();
         saveState();
         renderSidebar();
         renderContent();
@@ -1430,6 +1449,24 @@
         t.remove();
         showToast('Uzağa gönderme başarısız: ' + err.message, 'error');
       }
+    }
+
+    /* ── Debts ──────────────────────────────────────────────── */
+    function openDebts() {
+      closeSheet();
+      if (editingState && activeMonth) cancelEdit(editingState.kind, editingState.idx);
+      activeDebtsView = true;
+      activeMonth = null;
+      activeYearView = null;
+      activePackagesView = false;
+      activeReportView = null;
+      activeSearchView = false;
+      renderSidebar();
+      renderContent();
+    }
+
+    function renderDebtsPage() {
+      document.getElementById('content').innerHTML = '<div class="page-head"><h1 class="page-title">Borçlar</h1></div>';
     }
 
     /* ── Search ─────────────────────────────────────────────── */
@@ -1480,6 +1517,7 @@
       activeYearView = null;
       activePackagesView = false;
       activeReportView = null;
+      activeDebtsView = false;
       renderSidebar();
       renderContent();
     }
@@ -1659,6 +1697,7 @@
       activeYearView = null;
       activePackagesView = false;
       activeSearchView = false;
+      activeDebtsView = false;
       renderSidebar();
       renderContent();
     }
@@ -1940,6 +1979,7 @@
       activeMonth = null;
       activeReportView = null;
       activeSearchView = false;
+      activeDebtsView = false;
       if (state.savingsPackages.length > 0) {
         editingPkgId = editingPkgId || state.savingsPackages[0].id;
         pkgDetailId = editingPkgId;
@@ -2420,6 +2460,7 @@
             return;
           }
           state = parsed;
+          normalizeState();
           saveState();
           renderSidebar();
           renderContent();
