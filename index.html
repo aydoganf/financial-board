@@ -4,20 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Finansal Pano</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #f8fafc;
+      --bg: #f4f6f5;
       --surface: #ffffff;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --income: #16a34a;
-      --expense: #dc2626;
-      --remaining: #2563eb;
+      --border: #dcebe9;
+      --border-strong: #86b9b5;
+      --text: #2c3334;
+      --text-muted: #5e686a;
+      --brand: #2d5c65;
+      --on-brand: #ffffff;
+      --soft: #e1f0ee;
+      --income: #1d6b45;
+      --expense: #a8321f;
+      --expense-soft: #f7e4e0;
+      --remaining: #2d5c65;
       --sidebar-w: 210px;
     }
-    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+    body { font-family: 'Manrope', system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
     #topbar { height: 52px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 16px; gap: 12px; flex-shrink: 0; }
     #topbar h1 { font-size: 16px; font-weight: 700; flex: 1; }
     #main { display: flex; flex: 1; overflow: hidden; }
@@ -36,16 +44,16 @@
     .settings-nav { width: 160px; border-right: 1px solid var(--border); padding: 8px 0; flex-shrink: 0; overflow-y: auto; }
     .settings-nav-item { width: 100%; text-align: left; padding: 9px 16px; font-size: 13px; font-weight: 500; color: var(--text); border-radius: 0; }
     .settings-nav-item:hover { background: var(--bg); }
-    .settings-nav-item.active { background: #eff6ff; color: var(--remaining); font-weight: 600; }
+    .settings-nav-item.active { background: var(--soft); color: var(--remaining); font-weight: 600; }
     .settings-content { flex: 1; overflow-y: auto; padding: 24px; }
-    .btn-secondary { background: #f1f5f9; border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font-size: 13px; }
+    .btn-secondary { background: var(--soft); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font-size: 13px; }
     .year-group { }
     .year-btn { width: 100%; text-align: left; padding: 8px 14px; font-size: 13px; font-weight: 600; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
     .year-btn:hover { background: var(--bg); }
     .year-months { padding: 0 0 4px 0; }
     .month-btn { width: 100%; text-align: left; padding: 6px 14px 6px 28px; font-size: 13px; color: var(--text); border-radius: 0; transition: background .1s; }
-    .month-btn:hover { background: #f1f5f9; }
-    .month-btn.active { background: #eff6ff; color: var(--remaining); font-weight: 600; }
+    .month-btn:hover { background: var(--soft); }
+    .month-btn.active { background: var(--soft); color: var(--remaining); font-weight: 600; }
     #summary-strip { display: flex; gap: 12px; margin-bottom: 20px; }
     .stat-card { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
     .stat-card .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
@@ -58,8 +66,8 @@
     .section-header .section-total { font-size: 14px; font-weight: 600; }
     .section-body { border-top: 1px solid var(--border); }
     .item-row { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-top: 1px solid var(--border); font-size: 13px; transition: background .1s; }
-    .item-row:hover { background: #f8fafc; }
-    .drag-handle { color: #cbd5e1; cursor: grab; font-size: 16px; flex-shrink: 0; user-select: none; }
+    .item-row:hover { background: var(--bg); }
+    .drag-handle { color: var(--border-strong); cursor: grab; font-size: 16px; flex-shrink: 0; user-select: none; }
     .type-badge { border-radius: 99px; padding: 2px 8px; font-size: 11px; font-weight: 600; flex-shrink: 0; }
     .item-name { flex: 1; font-size: 13px; }
     .item-amount { font-weight: 600; font-size: 13px; flex-shrink: 0; width: 100px; text-align: right; }
@@ -70,9 +78,9 @@
     .item-note.paid { text-decoration: line-through; opacity: .55; }
     .item-actions button.paid-btn.active { background: var(--income); border-color: var(--income); color: #fff; }
     .item-note { font-size: 11px; color: var(--text-muted); padding: 0 16px 8px 52px; border-top: none; }
-    .item-edit-row { padding: 10px 16px; border-top: 1px solid var(--border); background: #f8fafc; display: flex; flex-direction: column; gap: 8px; }
+    .item-edit-row { padding: 10px 16px; border-top: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; gap: 8px; }
     .item-edit-row .edit-fields { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .item-edit-row input, .item-edit-row select, .item-edit-row textarea { font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 5px; padding: 5px 8px; background: #fff; }
+    .item-edit-row input, .item-edit-row select, .item-edit-row textarea { font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 5px; padding: 5px 8px; background: var(--surface); }
     .item-edit-row input { width: 160px; }
     .item-edit-row input[type=number] { width: 110px; }
     .amount-field { position: relative; display: inline-flex; }
@@ -82,18 +90,18 @@
     .item-edit-row textarea { width: 100%; height: 48px; resize: none; }
     .edit-error { color: var(--expense); font-size: 12px; }
     .edit-actions { display: flex; gap: 8px; }
-    .btn-save { background: #2563eb; color: #fff; border-radius: 5px; padding: 5px 14px; font-size: 13px; }
+    .btn-save { background: var(--brand); color: var(--on-brand); border-radius: 5px; padding: 5px 14px; font-size: 13px; }
     .btn-cancel { background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 5px 14px; font-size: 13px; }
     .modal-tabs { display: flex; gap: 4px; margin-bottom: 16px; }
     .modal-tab { padding: 6px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); }
-    .modal-tab.active { background: #eff6ff; color: var(--remaining); border-color: #bfdbfe; }
+    .modal-tab.active { background: var(--soft); color: var(--remaining); border-color: var(--border-strong); }
     .type-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
     .type-row input[type=text] { flex: 1; font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 5px; padding: 4px 8px; }
     .type-row input[type=color] { width: 32px; height: 28px; border: 1px solid var(--border); border-radius: 5px; padding: 1px; cursor: pointer; }
     .type-add-row { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
     .type-add-row input[type=text] { flex:1; font-family: inherit; font-size:13px; border:1px solid var(--border); border-radius:5px; padding:5px 8px; }
     .type-add-row input[type=color] { width:32px; height:32px; border:1px solid var(--border); border-radius:5px; padding:1px; cursor:pointer; }
-    .btn-add-type { background: #2563eb; color: #fff; border-radius: 5px; padding: 5px 14px; font-size: 13px; }
+    .btn-add-type { background: var(--brand); color: var(--on-brand); border-radius: 5px; padding: 5px 14px; font-size: 13px; }
     .type-del-btn { color: var(--expense); font-size: 13px; border: 1px solid var(--border); border-radius: 4px; padding: 2px 7px; }
     .type-warn { color: var(--expense); font-size: 11px; margin-top: 2px; }
     .modal-close { float: right; font-size: 18px; color: var(--text-muted); background: none; border: none; cursor: pointer; }
@@ -101,8 +109,8 @@
     #toast { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
     .toast-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; box-shadow: 0 4px 16px rgba(0,0,0,.15); opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; min-width: 220px; }
     .toast-item.visible { opacity: 1; transform: translateY(0); }
-    .toast-item.loading { background: #1e293b; color: #f8fafc; }
-    .toast-item.success { background: #16a34a; color: #fff; }
+    .toast-item.loading { background: #152d32; color: #e1f0ee; }
+    .toast-item.success { background: var(--income); color: #fff; }
     .toast-item.error { background: var(--expense); color: #fff; }
     /* Savings Packages — page layout */
     .pkg-page { display: flex; margin: -20px; min-height: calc(100% + 40px); }
@@ -112,12 +120,12 @@
     .pkg-list-scroll { flex: 1; overflow-y: auto; padding: 8px 0; }
     .pkg-list-item { width: 100%; text-align: left; padding: 10px 16px; font-size: 13px; cursor: pointer; border-left: 3px solid transparent; background: none; border-top: none; border-right: none; border-bottom: none; display: flex; align-items: center; gap: 8px; }
     .pkg-list-item:hover { background: var(--bg); }
-    .pkg-list-item.active { border-left-color: var(--remaining); background: #eff6ff; font-weight: 600; color: var(--remaining); }
+    .pkg-list-item.active { border-left-color: var(--remaining); background: var(--soft); font-weight: 600; color: var(--remaining); }
     .pkg-item-main { flex: 1; min-width: 0; }
     .pkg-list-item .pkg-item-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pkg-list-item .pkg-item-total { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
     .pkg-item-delete { flex-shrink: 0; margin-left: auto; padding: 4px 6px; font-size: 13px; line-height: 1; border: none; border-radius: 4px; background: none; color: var(--text-muted); cursor: pointer; opacity: .55; }
-    .pkg-item-delete:hover { background: #fee2e2; color: var(--expense); opacity: 1; }
+    .pkg-item-delete:hover { background: var(--expense-soft); color: var(--expense); opacity: 1; }
     .pkg-new-btn { margin: 8px 12px 12px; padding: 8px; font-size: 13px; border: 1px dashed var(--border); border-radius: 6px; background: none; cursor: pointer; color: var(--text-muted); }
     .pkg-new-btn:hover { border-color: var(--remaining); color: var(--remaining); }
     .pkg-editor { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
@@ -126,7 +134,7 @@
     .pkg-months-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .pkg-month-check { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; background: var(--surface); }
     .pkg-month-check input { cursor: pointer; flex-shrink: 0; }
-    .pkg-month-check.checked { border-color: var(--remaining); background: #eff6ff; }
+    .pkg-month-check.checked { border-color: var(--remaining); background: var(--soft); }
     .pkg-month-remaining { font-size: 11px; color: var(--text-muted); margin-left: auto; }
     .pkg-extras-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .pkg-extras-table td { padding: 4px 4px; vertical-align: middle; }
@@ -142,7 +150,7 @@
     .search-input { width: 100%; margin-top: 10px; font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; background: var(--surface); color: var(--text); }
     .search-kinds, .pkg-modes { display: flex; gap: 4px; margin-top: 8px; }
     .search-kind, .pkg-mode { flex: 1; padding: 5px 0; font-size: 12px; font-weight: 600; border: 1px solid var(--border); border-radius: 6px; color: var(--text-muted); }
-    .search-kind.active, .pkg-mode.active { background: #eff6ff; color: var(--remaining); border-color: #bfdbfe; }
+    .search-kind.active, .pkg-mode.active { background: var(--soft); color: var(--remaining); border-color: var(--border-strong); }
     .pkg-modes { margin: 0 0 8px; max-width: 280px; }
     .pkg-list-item.child { padding-left: calc(16px + var(--depth, 1) * 14px); }
     .pkg-child-mark { color: var(--text-muted); margin-right: 2px; }
@@ -150,7 +158,7 @@
     .search-results { flex: 1; overflow-y: auto; padding: 8px 0; }
     .search-result { display: block; width: 100%; text-align: left; padding: 9px 16px; border-left: 3px solid transparent; }
     .search-result:hover { background: var(--bg); }
-    .search-result.active { border-left-color: var(--remaining); background: #eff6ff; }
+    .search-result.active { border-left-color: var(--remaining); background: var(--soft); }
     .search-result-top { display: flex; align-items: baseline; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text); min-width: 0; }
     .search-result-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .search-kind-tag { font-size: 10px; font-weight: 700; letter-spacing: .04em; flex-shrink: 0; }
@@ -248,7 +256,7 @@
       .pkg-page-left { width: 100%; border-right: none; border-bottom: 1px solid var(--border); max-height: 180px; }
       .pkg-list-scroll { display: flex; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
       .pkg-list-item { white-space: nowrap; border-left: none; border-bottom: 3px solid transparent; padding: 8px 12px; }
-      .pkg-list-item.active { border-bottom-color: var(--remaining); border-left: none; background: #eff6ff; }
+      .pkg-list-item.active { border-bottom-color: var(--remaining); border-left: none; background: var(--soft); }
       .pkg-list-item.child { padding-left: 12px; }
       .pkg-editor { padding: 16px; }
       .pkg-detail-table th, .pkg-detail-table td { padding-left: 6px; padding-right: 6px; }
@@ -402,7 +410,7 @@
       if (!banner) {
         banner = document.createElement('div');
         banner.id = 'storage-warning';
-        banner.style = 'background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:8px 16px;font-size:13px;text-align:center;';
+        banner.style = 'background:var(--expense-soft);border:1px solid var(--expense);color:var(--expense);padding:8px 16px;font-size:13px;text-align:center;';
         banner.textContent = '⚠️ localStorage kullanılamıyor — veriler kaydedilmeyecek.';
         document.body.prepend(banner);
       }
@@ -505,14 +513,14 @@
       const cloneUI = isEmpty && sourceMonths.length ? `
         <div style="display:flex;align-items:center;gap:8px;">
           <span style="font-size:13px;color:var(--text-muted)">Klonla:</span>
-          <select id="clone-select" style="font-family:inherit;font-size:13px;border:1px solid var(--border);border-radius:5px;padding:4px 8px;background:#fff;color:var(--text);">
+          <select id="clone-select" style="font-family:inherit;font-size:13px;border:1px solid var(--border);border-radius:5px;padding:4px 8px;background:var(--surface);color:var(--text);">
             <option value="">— ay seç —</option>
             ${sourceMonths.map(k => {
               const [ky, km] = k.split('-');
               return `<option value="${k}">${MONTHS[parseInt(km,10)-1]} ${ky}</option>`;
             }).join('')}
           </select>
-          <button onclick="cloneMonth()" style="font-size:13px;background:#2563eb;color:#fff;border-radius:5px;padding:4px 12px;">Klonla</button>
+          <button onclick="cloneMonth()" style="font-size:13px;background:var(--brand);color:var(--on-brand);border-radius:5px;padding:4px 12px;">Klonla</button>
         </div>` : '';
 
       content.innerHTML = `
@@ -655,7 +663,7 @@
 
       const rows = months.length ? months.map(r => {
         const rc = r.remaining >= 0 ? 'var(--remaining)' : 'var(--expense)';
-        return `<tr onclick="selectMonth('${r.key}')" style="cursor:pointer;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
+        return `<tr onclick="selectMonth('${r.key}')" style="cursor:pointer;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''">
           <td style="padding:10px 16px;font-weight:500;">${r.label}</td>
           <td style="padding:10px 16px;text-align:right;color:var(--income)">${fmt(r.income)}</td>
           <td style="padding:10px 16px;text-align:right;color:var(--expense)">${fmt(r.expense)}</td>
@@ -682,7 +690,7 @@
             </thead>
             <tbody>${rows}</tbody>
             ${months.length ? `<tfoot>
-              <tr style="border-top:2px solid var(--border);background:#f8fafc;">
+              <tr style="border-top:2px solid var(--border);background:var(--bg);">
                 <td style="padding:10px 16px;font-weight:700;">Toplam</td>
                 <td style="padding:10px 16px;text-align:right;font-weight:700;color:var(--income)">${fmt(totIncome)}</td>
                 <td style="padding:10px 16px;text-align:right;font-weight:700;color:var(--expense)">${fmt(totExpense)}</td>
@@ -1585,7 +1593,7 @@
       const series = getReportSeries(reportYear);
 
       const yearSelect = years.length ? `
-        <select id="report-year-select" onchange="setReportYear(this.value)" style="font-family:inherit;font-size:13px;border:1px solid var(--border);border-radius:5px;padding:4px 8px;background:#fff;color:var(--text);">
+        <select id="report-year-select" onchange="setReportYear(this.value)" style="font-family:inherit;font-size:13px;border:1px solid var(--border);border-radius:5px;padding:4px 8px;background:var(--surface);color:var(--text);">
           <option value="all"${reportYear === 'all' ? ' selected' : ''}>Tüm Yıllar</option>
           ${years.map(y => `<option value="${y}"${reportYear === y ? ' selected' : ''}>${y}</option>`).join('')}
         </select>` : '';
