@@ -191,7 +191,7 @@
     .pkg-new-btn:hover { border-color: var(--remaining); color: var(--remaining); }
     .pkg-editor { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
     .pkg-field label { font-size: 12px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px; }
-    .pkg-field input[type="text"], .pkg-field input[type="number"] { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; background: var(--surface); color: var(--text); }
+    .pkg-field input[type="text"], .pkg-field input[type="number"], .pkg-field input[type="date"] { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; background: var(--surface); color: var(--text); }
     .pkg-months-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .pkg-month-check { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; background: var(--surface); }
     .pkg-month-check input { cursor: pointer; flex-shrink: 0; }
@@ -206,6 +206,50 @@
     .pkg-field textarea { height: 56px; resize: vertical; }
     .pkg-field .amount-field { display: flex; max-width: 220px; }
     .pkg-field .amount-field input { padding-left: 22px; }
+    /* Debts */
+    .debt-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .debt-total { padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--text-muted); }
+    .debt-total strong { font-size: 14px; font-weight: 800; }
+    .debt-item { display: block; width: 100%; text-align: left; padding: 10px 16px; border-left: 3px solid transparent; }
+    .debt-item:hover { background: var(--bg); }
+    .debt-item.active { border-left-color: var(--brand); background: var(--soft); }
+    .debt-item-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .debt-person { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .debt-remaining { font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .debt-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 11px; color: var(--text-muted); }
+    .debt-dir, .debt-badge { padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .debt-dir.lent { background: #e3f1e9; color: var(--income); }
+    .debt-dir.borrowed { background: var(--expense-soft); color: var(--expense); }
+    .debt-badge.overdue { background: var(--expense); color: #fff; }
+    .debt-badge.soon { background: #fbefd5; color: #7a4f00; }
+    .debt-badge.closed { background: var(--soft); color: var(--brand); }
+    .debt-back { display: none; }
+    .debt-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .debt-title { font-size: 20px; font-weight: 800; }
+    .debt-sub { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .debt-actions { display: flex; gap: 8px; }
+    .btn-danger { background: transparent; border: 1px solid var(--expense); color: var(--expense); border-radius: 10px; padding: 7px 16px; font-size: 13px; font-weight: 600; }
+    .debt-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .debt-stat { padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); min-width: 0; }
+    .debt-stat span { display: block; font-size: 12px; color: var(--text-muted); }
+    .debt-stat strong { font-size: 18px; font-weight: 800; }
+    .debt-progress { height: 8px; border-radius: 6px; background: var(--border); overflow: hidden; }
+    .debt-progress span { display: block; height: 100%; background: var(--brand); }
+    .debt-info { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 13px; }
+    .debt-info dt { color: var(--text-muted); }
+    .debt-card { margin-bottom: 0; }
+    .debt-section-head { display: flex; justify-content: space-between; padding: 12px 16px; font-size: 14px; font-weight: 700; border-bottom: 1px solid var(--border); }
+    .debt-muted { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+    .debt-pay-row { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .debt-pay-row:last-child { border-bottom: none; }
+    .debt-pay-date { width: 84px; flex-shrink: 0; color: var(--text-muted); }
+    .debt-pay-note { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .debt-pay-amount { font-weight: 700; white-space: nowrap; }
+    .debt-empty { padding: 14px 16px; font-size: 13px; color: var(--text-muted); }
+    .debt-form { padding: 14px 16px 6px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+    .debt-form .amount-field { max-width: none; }
+    .debt-form-error { padding: 0 16px 12px; }
+    .debt-form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
     /* Search */
     .pkg-page-left.search-left { width: 260px; }
     .search-input { width: 100%; margin-top: 10px; font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; background: var(--surface); color: var(--text); }
@@ -326,6 +370,16 @@
       .pkg-page-left-header { padding: 10px 12px 6px; }
       .pkg-months-grid { grid-template-columns: repeat(2, 1fr); }
       .pkg-page-left.search-left { width: 100%; max-height: 45vh; }
+      .debt-page .debt-left { width: 100%; max-height: none; flex: 1; border-bottom: none; }
+      .debt-page:not(.has-detail) .pkg-page-right { display: none; }
+      .debt-page.has-detail .debt-left { display: none; }
+      .debt-back { display: inline-flex; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--brand); padding: 6px 0; }
+      .debt-stat { padding: 10px; }
+      .debt-stat strong { font-size: 14px; }
+    }
+    @media (max-width: 400px) {
+      .debt-stats { grid-template-columns: 1fr; gap: 8px; }
+      .debt-stat { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
     }
   </style>
 </head>
@@ -1465,8 +1519,260 @@
       renderContent();
     }
 
+    let debtFilter = 'open'; // 'open' | 'closed' | 'all'
+    let selectedDebtId = null;
+    let debtEditing = null; // null | 'new' | id of the debt being edited
+    const DEBT_LABEL = { lent: 'Verdim', borrowed: 'Aldım' };
+    const PAYMENT_LABEL = { lent: 'Geri aldım', borrowed: 'Geri ödedim' };
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}.${m}.${y}`;
+    }
+
+    const roundMoney = n => Math.round(n * 100) / 100;
+    const debtPaid = d => roundMoney(d.payments.reduce((sum, p) => sum + (p.amount || 0), 0));
+    const debtRemaining = d => roundMoney(d.amount - debtPaid(d));
+    const isDebtClosed = d => debtRemaining(d) <= 0;
+    const debtLastDate = d => d.payments.reduce((last, p) => (p.date > last ? p.date : last), d.date || '');
+
+    // Due-date badge for open debts: overdue, due today, or due within a week
+    function debtDueInfo(d) {
+      if (!d.dueDate || isDebtClosed(d)) return null;
+      const days = Math.round((new Date(d.dueDate + 'T00:00') - new Date(todayKey() + 'T00:00')) / 86400000);
+      if (days < 0) return { cls: 'overdue', text: 'Vadesi geçti' };
+      if (days === 0) return { cls: 'soon', text: 'Bugün' };
+      if (days <= 7) return { cls: 'soon', text: `${days} gün kaldı` };
+      return null;
+    }
+
+    function debtBadges(d) {
+      const due = debtDueInfo(d);
+      return (due ? `<span class="debt-badge ${due.cls}">${due.text}</span>` : '')
+        + (isDebtClosed(d) ? '<span class="debt-badge closed">Kapandı</span>' : '');
+    }
+
+    // Open debts by due date (undated last), then closed ones by latest activity
+    function listDebts() {
+      const open = state.debts.filter(d => !isDebtClosed(d))
+        .sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999') || (a.date || '').localeCompare(b.date || ''));
+      const closed = state.debts.filter(isDebtClosed).sort((a, b) => debtLastDate(b).localeCompare(debtLastDate(a)));
+      return debtFilter === 'open' ? open : debtFilter === 'closed' ? closed : [...open, ...closed];
+    }
+
     function renderDebtsPage() {
-      document.getElementById('content').innerHTML = '<div class="page-head"><h1 class="page-title">Borçlar</h1></div>';
+      const debts = listDebts();
+      const openOf = dir => state.debts.filter(d => d.direction === dir && !isDebtClosed(d));
+      const receivable = openOf('lent').reduce((sum, d) => sum + debtRemaining(d), 0);
+      const payable = openOf('borrowed').reduce((sum, d) => sum + debtRemaining(d), 0);
+      const filters = [['open', 'Açık'], ['closed', 'Kapanan'], ['all', 'Tümü']];
+      const emptyText = { open: 'Açık borç yok.', closed: 'Kapanan borç yok.', all: 'Henüz borç yok.' }[debtFilter];
+      const listHtml = debts.length ? debts.map(d => `
+        <button class="debt-item${d.id === selectedDebtId && !debtEditing ? ' active' : ''}" onclick="selectDebt('${d.id}')">
+          <span class="debt-item-top">
+            <span class="debt-person">${escHtml(d.person)}</span>
+            <span class="debt-remaining" style="color:var(--${d.direction === 'lent' ? 'income' : 'expense'})">${fmt(Math.max(0, debtRemaining(d)))}</span>
+          </span>
+          <span class="debt-item-meta">
+            <span class="debt-dir ${d.direction}">${DEBT_LABEL[d.direction]}</span>
+            <span>${fmt(d.amount)}${d.dueDate ? ' · vade ' + fmtDate(d.dueDate) : ''}</span>
+            ${debtBadges(d)}
+          </span>
+        </button>`).join('') : `<div class="search-empty">${emptyText}</div>`;
+
+      const selected = state.debts.find(d => d.id === selectedDebtId);
+      const right = debtEditing ? buildDebtEditorHtml()
+        : selected ? buildDebtDetailHtml(selected)
+        : '<div class="pkg-editor"><p style="font-size:13px;color:var(--text-muted);">Bir borç seç ya da yeni borç ekle.</p></div>';
+
+      document.getElementById('content').innerHTML = `
+        <div class="pkg-page debt-page${debtEditing || selected ? ' has-detail' : ''}">
+          <div class="pkg-page-left debt-left">
+            <div class="pkg-page-left-header">
+              <span style="font-size:15px;font-weight:700;">Borçlar</span>
+              <div class="debt-totals">
+                <div class="debt-total">Alacaklarım<strong style="color:var(--income)">${fmt(receivable)}</strong></div>
+                <div class="debt-total">Borçlarım<strong style="color:var(--expense)">${fmt(payable)}</strong></div>
+              </div>
+              <div class="search-kinds" role="group" aria-label="Filtre">
+                ${filters.map(([f, label]) => `<button class="search-kind${debtFilter === f ? ' active' : ''}" onclick="setDebtFilter('${f}')">${label}</button>`).join('')}
+              </div>
+            </div>
+            <div class="search-results">${listHtml}</div>
+            <button class="pkg-new-btn" onclick="newDebt()">+ Yeni borç</button>
+          </div>
+          <div class="pkg-page-right">${right}</div>
+        </div>`;
+    }
+
+    function buildDebtDetailHtml(d) {
+      const paid = debtPaid(d);
+      const remaining = debtRemaining(d);
+      const closed = isDebtClosed(d);
+      const pct = d.amount > 0 ? Math.min(100, Math.round(paid / d.amount * 100)) : 0;
+      const payments = [...d.payments].sort((a, b) => a.date.localeCompare(b.date));
+      const rows = payments.length ? payments.map(p => `
+        <div class="debt-pay-row">
+          <span class="debt-pay-date">${fmtDate(p.date)}</span>
+          <span class="debt-pay-note">${escHtml(p.note || PAYMENT_LABEL[d.direction])}</span>
+          <span class="debt-pay-amount">${fmt(p.amount)}</span>
+          <button class="type-del-btn" onclick="deletePayment('${d.id}', '${p.id}')" aria-label="Ödemeyi sil" title="Ödemeyi sil">${ICON.trash}</button>
+        </div>`).join('') : '<p class="debt-empty">Henüz ödeme yok.</p>';
+      const payForm = closed ? '' : `
+        <section class="section-card debt-card" aria-label="Ödeme ekle">
+          <div class="debt-section-head"><span>Ödeme ekle</span><span class="debt-muted">Kalan ${fmt(remaining)}</span></div>
+          <div class="debt-form">
+            <div class="pkg-field"><label for="pay-date">Tarih</label><input type="date" id="pay-date" value="${todayKey()}"></div>
+            <div class="pkg-field"><label for="pay-amount">Tutar</label>
+              <span class="amount-field"><span class="amount-prefix">₺</span><input id="pay-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"
+                onbeforeinput="onAmountBeforeInput(event)" oninput="onAmountInput(event)" onblur="onAmountBlur(this)" onkeydown="onAmountKeydown(event)"></span></div>
+            <div class="pkg-field"><label for="pay-note">Not</label><input type="text" id="pay-note" placeholder="Opsiyonel"></div>
+            <div><button class="btn-save" onclick="addPayment('${d.id}')">${PAYMENT_LABEL[d.direction]} olarak ekle</button></div>
+          </div>
+          <div class="edit-error debt-form-error" id="pay-error"></div>
+        </section>`;
+      return `<div class="pkg-editor">
+        <button class="debt-back" onclick="closeDebtDetail()">‹ Borçlar</button>
+        <div class="debt-head">
+          <div>
+            <h2 class="debt-title">${escHtml(d.person)}</h2>
+            <div class="debt-sub"><span class="debt-dir ${d.direction}">${DEBT_LABEL[d.direction]}</span>${debtBadges(d)}</div>
+          </div>
+          <div class="debt-actions">
+            <button class="btn-cancel" onclick="editDebt('${d.id}')">Düzenle</button>
+            <button class="btn-danger" onclick="deleteDebt('${d.id}')">Sil</button>
+          </div>
+        </div>
+        <div class="debt-stats">
+          <div class="debt-stat"><span>Tutar</span><strong>${fmt(d.amount)}</strong></div>
+          <div class="debt-stat"><span>${PAYMENT_LABEL[d.direction]}</span><strong>${fmt(paid)}</strong></div>
+          <div class="debt-stat"><span>Kalan</span><strong style="color:var(--${d.direction === 'lent' ? 'income' : 'expense'})">${fmt(Math.max(0, remaining))}</strong></div>
+        </div>
+        <div class="debt-progress" role="img" aria-label="%${pct} ödendi"><span style="width:${pct}%"></span></div>
+        <dl class="debt-info">
+          <dt>Borç tarihi</dt><dd>${fmtDate(d.date) || '—'}</dd>
+          <dt>Vade</dt><dd>${fmtDate(d.dueDate) || '—'}</dd>
+          ${d.note ? `<dt>Not</dt><dd>${escHtml(d.note)}</dd>` : ''}
+        </dl>
+        <section class="section-card debt-card" aria-label="Ödemeler">
+          <div class="debt-section-head"><span>Ödemeler</span><span class="debt-muted">${payments.length}</span></div>
+          ${rows}
+        </section>
+        ${payForm}
+      </div>`;
+    }
+
+    function buildDebtEditorHtml() {
+      const d = debtEditing === 'new' ? null : state.debts.find(x => x.id === debtEditing);
+      const dir = d ? d.direction : 'lent';
+      return `<div class="pkg-editor">
+        <button class="debt-back" onclick="cancelDebtEdit()">‹ Borçlar</button>
+        <h3 style="font-size:15px;font-weight:700;">${d ? 'Borcu düzenle' : 'Yeni borç'}</h3>
+        <div class="pkg-field">
+          <label>Tür</label>
+          <div class="pkg-modes" role="group" aria-label="Tür">
+            <button type="button" class="pkg-mode debt-dir-btn${dir === 'lent' ? ' active' : ''}" data-dir="lent" onclick="setDebtDirection('lent')">Verdim</button>
+            <button type="button" class="pkg-mode debt-dir-btn${dir === 'borrowed' ? ' active' : ''}" data-dir="borrowed" onclick="setDebtDirection('borrowed')">Aldım</button>
+          </div>
+        </div>
+        <div class="pkg-field"><label for="debt-person" id="debt-person-label">${dir === 'lent' ? 'Kime verdim' : 'Kimden aldım'}</label><input type="text" id="debt-person" value="${escHtml(d ? d.person : '')}" placeholder="örn. Ahmet"></div>
+        <div class="pkg-field"><label for="debt-amount">Tutar</label>
+          <span class="amount-field"><span class="amount-prefix">₺</span><input id="debt-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${d ? fmtAmountInput(d.amount) : ''}"
+            onbeforeinput="onAmountBeforeInput(event)" oninput="onAmountInput(event)" onblur="onAmountBlur(this)" onkeydown="onAmountKeydown(event)"></span></div>
+        <div class="debt-form-row">
+          <div class="pkg-field"><label for="debt-date">Borç tarihi</label><input type="date" id="debt-date" value="${d ? d.date : todayKey()}"></div>
+          <div class="pkg-field"><label for="debt-due">Vade (opsiyonel)</label><input type="date" id="debt-due" value="${d ? d.dueDate : ''}"></div>
+        </div>
+        <div class="pkg-field"><label for="debt-note">Not</label><textarea id="debt-note" placeholder="Opsiyonel">${escHtml(d ? d.note : '')}</textarea></div>
+        <div class="pkg-save-bar">
+          <button class="btn-save" onclick="saveDebt()">Kaydet</button>
+          <button class="btn-cancel" onclick="cancelDebtEdit()">Vazgeç</button>
+          <span class="edit-error" id="debt-error"></span>
+        </div>
+      </div>`;
+    }
+
+    function setDebtFilter(f) { debtFilter = f; renderDebtsPage(); }
+    function selectDebt(id) { selectedDebtId = id; debtEditing = null; renderDebtsPage(); }
+    function closeDebtDetail() { selectedDebtId = null; debtEditing = null; renderDebtsPage(); }
+    function editDebt(id) { debtEditing = id; renderDebtsPage(); }
+    function cancelDebtEdit() { debtEditing = null; renderDebtsPage(); }
+
+    function newDebt() {
+      debtEditing = 'new';
+      renderDebtsPage();
+      document.getElementById('debt-person').focus();
+    }
+
+    function setDebtDirection(dir) {
+      document.querySelectorAll('.debt-dir-btn').forEach(b => b.classList.toggle('active', b.dataset.dir === dir));
+      document.getElementById('debt-person-label').textContent = dir === 'lent' ? 'Kime verdim' : 'Kimden aldım';
+    }
+
+    function saveDebt() {
+      const err = document.getElementById('debt-error');
+      const direction = document.querySelector('.debt-dir-btn.active').dataset.dir;
+      const person = document.getElementById('debt-person').value.trim();
+      const amount = parseAmountInput(document.getElementById('debt-amount').value);
+      const date = document.getElementById('debt-date').value;
+      const dueDate = document.getElementById('debt-due').value;
+      const note = document.getElementById('debt-note').value.trim();
+      const existing = debtEditing === 'new' ? null : state.debts.find(d => d.id === debtEditing);
+      if (!person) { err.textContent = 'Kişi adı boş bırakılamaz.'; return; }
+      if (isNaN(amount) || amount <= 0) { err.textContent = 'Geçerli bir tutar girin (> 0).'; return; }
+      if (!date) { err.textContent = 'Borç tarihini girin.'; return; }
+      if (existing && amount < debtPaid(existing)) { err.textContent = `Tutar yapılan ödemelerden (${fmt(debtPaid(existing))}) az olamaz.`; return; }
+      if (existing) {
+        Object.assign(existing, { direction, person, amount, date, dueDate, note });
+      } else {
+        const debt = { id: uuid(), direction, person, amount, date, dueDate, note, payments: [] };
+        state.debts.push(debt);
+        selectedDebtId = debt.id;
+        if (debtFilter === 'closed') debtFilter = 'open';
+      }
+      debtEditing = null;
+      saveState();
+      renderDebtsPage();
+    }
+
+    function deleteDebt(id) {
+      const d = state.debts.find(x => x.id === id);
+      if (!d || !confirm(`${d.person} ile olan borç ödemeleriyle birlikte silinecek. Emin misiniz?`)) return;
+      state.debts = state.debts.filter(x => x.id !== id);
+      selectedDebtId = null;
+      debtEditing = null;
+      saveState();
+      renderDebtsPage();
+    }
+
+    function addPayment(debtId) {
+      const d = state.debts.find(x => x.id === debtId);
+      if (!d) return;
+      const err = document.getElementById('pay-error');
+      const date = document.getElementById('pay-date').value;
+      const amount = parseAmountInput(document.getElementById('pay-amount').value);
+      const note = document.getElementById('pay-note').value.trim();
+      const remaining = debtRemaining(d);
+      if (!date) { err.textContent = 'Ödeme tarihini girin.'; return; }
+      if (isNaN(amount) || amount <= 0) { err.textContent = 'Geçerli bir tutar girin (> 0).'; return; }
+      if (amount > remaining) { err.textContent = `Kalan tutardan (${fmt(remaining)}) fazla olamaz.`; return; }
+      d.payments.push({ id: uuid(), date, amount, note });
+      saveState();
+      renderDebtsPage();
+    }
+
+    function deletePayment(debtId, paymentId) {
+      const d = state.debts.find(x => x.id === debtId);
+      if (!d) return;
+      d.payments = d.payments.filter(p => p.id !== paymentId);
+      saveState();
+      renderDebtsPage();
     }
 
     /* ── Search ─────────────────────────────────────────────── */
