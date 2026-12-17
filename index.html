@@ -123,6 +123,12 @@
     .item-note.paid { text-decoration: line-through; opacity: .55; }
     .item-actions button.paid-btn.active { background: var(--income); border-color: var(--income); color: #fff; }
     .item-note { font-size: 11px; color: var(--text-muted); padding: 0 16px 8px 52px; border-top: none; }
+    .item-actions .item-more { display: none; border: none; }
+    .summary-mobile { display: none; }
+    .pie-body { display: flex; gap: 16px; align-items: center; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .sheet-head-name { font-size: 15px; font-weight: 700; margin-top: 6px; }
+    .sheet-head-amount { font-size: 17px; font-weight: 800; }
     .item-edit-row { padding: 10px 16px; border-top: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; gap: 8px; }
     .item-edit-row .edit-fields { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .item-edit-row input, .item-edit-row select, .item-edit-row textarea { font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 5px; padding: 5px 8px; background: var(--surface); }
@@ -265,7 +271,23 @@
       .settings-nav-item.active { background: transparent; border-bottom-color: var(--remaining); }
       .settings-content { overflow-y: auto; flex: 1; }
 
-      #summary-strip { flex-direction: column; }
+      #summary-strip { display: none; }
+      .summary-mobile { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; padding: 16px 18px; border-radius: 20px; background: var(--brand); color: var(--on-brand); }
+      .summary-mobile.negative { background: var(--expense); }
+      .summary-mobile .label { font-size: 13px; font-weight: 500; opacity: .85; }
+      .summary-mobile .value { font-size: 30px; font-weight: 800; line-height: 36px; }
+      .spent-bar { height: 6px; border-radius: 4px; background: rgba(255,255,255,.25); overflow: hidden; }
+      .spent-bar span { display: block; height: 100%; background: var(--soft); }
+      .spent-text { font-size: 12px; opacity: .85; margin-top: -4px; }
+      .summary-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 12px; }
+      .summary-split strong { display: block; font-size: 16px; font-weight: 700; }
+      .drag-handle, .item-actions .edit-btn, .item-actions .del-btn { display: none; }
+      .item-actions .item-more { display: inline-flex; }
+      .item-actions button { width: 36px; height: 36px; border-radius: 10px; }
+      .item-row { min-height: 52px; }
+      .item-note { padding: 0 12px 8px; margin-top: -4px; }
+      .pie-body { flex-direction: column; align-items: stretch; }
+      .pie-body svg { align-self: center; }
 
       .item-edit-row input,
       .item-edit-row input[type=number],
@@ -562,6 +584,7 @@
       const totalIncome = monthData.incomes.reduce((s, i) => s + (i.amount || 0), 0);
       const totalExpense = monthData.expenses.reduce((s, i) => s + (i.amount || 0), 0);
       const remaining = totalIncome - totalExpense;
+      const spentPct = totalIncome > 0 ? Math.round(totalExpense / totalIncome * 100) : null;
       const monthLabel = `${MONTHS[parseInt(m, 10) - 1]} ${y}`;
       const isEmpty = !monthData.incomes.length && !monthData.expenses.length;
       const sourceMonths = Object.keys(state.months)
@@ -599,6 +622,15 @@
             <div class="value"${remaining >= 0 ? '' : ' style="color:var(--expense)"'}>${fmt(remaining)}</div>
           </div>
         </div>
+        <section class="summary-mobile${remaining < 0 ? ' negative' : ''}" aria-label="Özet">
+          <div><div class="label">Kalan</div><div class="value">${fmt(remaining)}</div></div>
+          ${spentPct === null ? '' : `<div class="spent-bar" aria-hidden="true"><span style="width:${Math.min(100, spentPct)}%"></span></div>
+          <div class="spent-text">Harcama oranı %${spentPct}</div>`}
+          <div class="summary-split">
+            <div>Gelir<strong>${fmt(totalIncome)}</strong></div>
+            <div>Gider<strong>${fmt(totalExpense)}</strong></div>
+          </div>
+        </section>
         <div class="sections-grid">
         <div class="section-card">
           <div class="section-header" onclick="toggleSection('incomes')">
@@ -681,7 +713,7 @@
       return `
         <div class="section-card" style="flex:1;min-width:260px;padding:16px;">
           <div style="font-size:12px;font-weight:600;color:${accentColor};text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px;">${title}</div>
-          <div style="display:flex;gap:16px;align-items:center;">
+          <div class="pie-body">
             <svg width="160" height="160" viewBox="0 0 160 160" style="flex-shrink:0;">${paths}</svg>
             <div style="flex:1;min-width:0;">${legend}</div>
           </div>
@@ -863,8 +895,9 @@
             <span class="item-amount" style="color:${amtColor}">${fmt(item.amount)}</span>
             <div class="item-actions">
               ${paidBtn}
-              <button onclick="editItem('${kind}', ${idx})" aria-label="Düzenle" title="Düzenle">${ICON.pencil}</button>
-              <button onclick="deleteItem('${kind}', ${idx})" aria-label="Sil" title="Sil" style="color:var(--expense)">${ICON.trash}</button>
+              <button class="edit-btn" onclick="editItem('${kind}', ${idx})" aria-label="Düzenle" title="Düzenle">${ICON.pencil}</button>
+              <button class="del-btn" onclick="deleteItem('${kind}', ${idx})" aria-label="Sil" title="Sil" style="color:var(--expense)">${ICON.trash}</button>
+              <button class="item-more" onclick="openItemSheet('${kind}', '${item.id}')" aria-label="Diğer işlemler">${ICON.more}</button>
             </div>
           </div>${noteHtml}`;
       }).join('');
@@ -1254,6 +1287,41 @@
 
     function sheetItem(icon, label, action, extra = '') {
       return `<button class="sheet-item"${extra} onclick="closeSheet();${action}">${icon}${label}</button>`;
+    }
+
+    // Mobile per-item actions (edit, reorder, delete) behind the row's ⋯ button
+    function openItemSheet(kind, id) {
+      if (editingState) cancelEdit(editingState.kind, editingState.idx);
+      const items = state.months[activeMonth][kind === 'income' ? 'incomes' : 'expenses'];
+      const idx = items.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const item = items[idx];
+      const type = (kind === 'income' ? state.incomeTypes : state.expenseTypes).find(t => t.id === item.typeId);
+      const color = type ? safeColor(type.color) : '#64748b';
+      const canUp = idx > 0 && !!items[idx - 1].paid === !!item.paid;
+      const canDown = idx < items.length - 1 && !!items[idx + 1].paid === !!item.paid;
+      openSheet(`
+        <div class="sheet-head">
+          <div>
+            <span class="type-badge" style="color:${color};background:${color}20">${escHtml(type ? type.name : '—')}</span>
+            <div class="sheet-head-name">${escHtml(item.name)}</div>
+          </div>
+          <span class="sheet-head-amount" style="color:var(--${kind})">${fmt(item.amount)}</span>
+        </div>
+        ${sheetItem(ICON.pencilLg, 'Düzenle', `editItem('${kind}', ${idx})`)}
+        ${sheetItem(ICON.up, 'Yukarı taşı', `moveItem('${kind}', ${idx}, -1)`, canUp ? '' : ' disabled')}
+        ${sheetItem(ICON.down, 'Aşağı taşı', `moveItem('${kind}', ${idx}, 1)`, canDown ? '' : ' disabled')}
+        ${sheetItem(ICON.trashLg, 'Sil', `deleteItem('${kind}', ${idx})`, ' data-danger')}`, 'Kalem işlemleri');
+    }
+
+    // Swap with the neighbour; like drag & drop, never across the paid / unpaid boundary
+    function moveItem(kind, idx, delta) {
+      const items = state.months[activeMonth][kind === 'income' ? 'incomes' : 'expenses'];
+      const to = idx + delta;
+      if (to < 0 || to >= items.length || !!items[to].paid !== !!items[idx].paid) return;
+      [items[idx], items[to]] = [items[to], items[idx]];
+      saveState();
+      renderContent();
     }
 
     function openMoreSheet() {
