@@ -23,6 +23,7 @@
       --expense: #a8321f;
       --expense-soft: #f7e4e0;
       --remaining: #2d5c65;
+      --chart-remaining: #4f9a97;
       --sidebar-w: 232px;
       --pad-y: 24px;
       --pad-x: 32px;
@@ -82,15 +83,19 @@
     .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
     .page-title { font-size: 26px; font-weight: 700; }
     .btn-secondary { background: var(--soft); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font-size: 13px; }
-    #summary-strip { display: flex; gap: 12px; margin-bottom: 20px; }
-    .stat-card { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
-    .stat-card .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
-    .stat-card .value { font-size: 22px; font-weight: 700; }
-    .section-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 16px; overflow: hidden; }
+    #summary-strip { display: flex; gap: 16px; margin-bottom: 20px; }
+    .stat-card { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 20px; }
+    .stat-card .label { font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: 4px; }
+    .stat-card .value { font-size: 26px; font-weight: 800; }
+    .stat-card.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+    .stat-card.primary .label { color: var(--on-brand); }
+    .btn-add { font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 10px; border: 1px dashed var(--border-strong); color: var(--text); }
+    .btn-add:hover { background: var(--bg); }
+    .section-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 16px; overflow: hidden; }
     .sections-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 16px; align-items: start; margin-bottom: 16px; }
     .sections-grid > .section-card { margin-bottom: 0; }
     .section-header { display: flex; align-items: center; gap: 8px; padding: 12px 16px; cursor: pointer; user-select: none; }
-    .section-header .section-title { font-size: 14px; font-weight: 700; flex: 1; }
+    .section-header .section-title { font-size: 15px; font-weight: 700; flex: 1; }
     .section-header .section-total { font-size: 14px; font-weight: 600; }
     .section-body { border-top: 1px solid var(--border); }
     .item-row { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-top: 1px solid var(--border); font-size: 13px; transition: background .1s; }
@@ -100,7 +105,7 @@
     .item-name { flex: 1; font-size: 13px; }
     .item-amount { font-weight: 600; font-size: 13px; flex-shrink: 0; width: 100px; text-align: right; }
     .item-actions { display: flex; gap: 4px; flex-shrink: 0; }
-    .item-actions button { padding: 3px 7px; border-radius: 4px; font-size: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); }
+    .item-actions button { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); }
     .item-actions button:hover { background: var(--bg); }
     .item-row.paid .type-badge, .item-row.paid .item-name, .item-row.paid .item-amount { text-decoration: line-through; opacity: .55; }
     .item-note.paid { text-decoration: line-through; opacity: .55; }
@@ -118,8 +123,8 @@
     .item-edit-row textarea { width: 100%; height: 48px; resize: none; }
     .edit-error { color: var(--expense); font-size: 12px; }
     .edit-actions { display: flex; gap: 8px; }
-    .btn-save { background: var(--brand); color: var(--on-brand); border-radius: 5px; padding: 5px 14px; font-size: 13px; }
-    .btn-cancel { background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 5px 14px; font-size: 13px; }
+    .btn-save { background: var(--brand); color: var(--on-brand); border-radius: 10px; padding: 7px 16px; font-size: 13px; font-weight: 600; }
+    .btn-cancel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 7px 16px; font-size: 13px; font-weight: 600; }
     .modal-tabs { display: flex; gap: 4px; margin-bottom: 16px; }
     .modal-tab { padding: 6px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); }
     .modal-tab.active { background: var(--soft); color: var(--remaining); border-color: var(--border-strong); }
@@ -129,8 +134,9 @@
     .type-add-row { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
     .type-add-row input[type=text] { flex:1; font-family: inherit; font-size:13px; border:1px solid var(--border); border-radius:5px; padding:5px 8px; }
     .type-add-row input[type=color] { width:32px; height:32px; border:1px solid var(--border); border-radius:5px; padding:1px; cursor:pointer; }
-    .btn-add-type { background: var(--brand); color: var(--on-brand); border-radius: 5px; padding: 5px 14px; font-size: 13px; }
-    .type-del-btn { color: var(--expense); font-size: 13px; border: 1px solid var(--border); border-radius: 4px; padding: 2px 7px; }
+    .btn-add-type { background: var(--brand); color: var(--on-brand); border-radius: 10px; padding: 7px 16px; font-size: 13px; font-weight: 600; }
+    .type-edit-btn { color: var(--text-muted); border: 1px solid var(--border); border-radius: 8px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; }
+    .type-del-btn { color: var(--expense); border: 1px solid var(--border); border-radius: 8px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; }
     .type-warn { color: var(--expense); font-size: 11px; margin-top: 2px; }
     .modal-close { float: right; font-size: 18px; color: var(--text-muted); background: none; border: none; cursor: pointer; }
     #toast { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
@@ -275,7 +281,6 @@
       .item-row .item-name { display: none; }
       .item-row .type-badge { margin-right: auto; min-width: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .item-row .item-amount { width: auto; }
-      .item-actions button { padding: 3px 6px; }
 
       .pie-chart-wrap { width: 100%; }
 
@@ -331,7 +336,7 @@
   <div id="settings-overlay">
     <div id="settings-modal">
       <div class="settings-modal-header">
-        <h2>⚙ Ayarlar</h2>
+        <h2>Ayarlar</h2>
         <button class="modal-close" onclick="closeSettings()">✕</button>
       </div>
       <div class="settings-modal-body">
@@ -350,6 +355,14 @@
   <script>
     // ── Constants ──────────────────────────────────────────────
     const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+
+    // Inline line icons (Lucide shapes); they take the text color
+    const svgIcon = (paths, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+    const ICON = {
+      check: svgIcon('<path d="M20 6 9 17l-5-5"/>', 14),
+      pencil: svgIcon('<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>', 14),
+      trash: svgIcon('<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>', 14),
+    };
 
     const DEFAULT_INCOME_TYPES = [
       { id: 'it1', name: 'Düzenli Maaş', color: '#2563eb' },
@@ -532,7 +545,6 @@
       const totalIncome = monthData.incomes.reduce((s, i) => s + (i.amount || 0), 0);
       const totalExpense = monthData.expenses.reduce((s, i) => s + (i.amount || 0), 0);
       const remaining = totalIncome - totalExpense;
-      const remainColor = remaining >= 0 ? 'var(--remaining)' : 'var(--expense)';
       const monthLabel = `${MONTHS[parseInt(m, 10) - 1]} ${y}`;
       const isEmpty = !monthData.incomes.length && !monthData.expenses.length;
       const sourceMonths = Object.keys(state.months)
@@ -558,42 +570,42 @@
         </div>
         <div id="summary-strip">
           <div class="stat-card">
-            <div class="label">Toplam Gelir</div>
+            <div class="label">Toplam gelir</div>
             <div class="value" style="color:var(--income)">${fmt(totalIncome)}</div>
           </div>
           <div class="stat-card">
-            <div class="label">Toplam Gider</div>
+            <div class="label">Toplam gider</div>
             <div class="value" style="color:var(--expense)">${fmt(totalExpense)}</div>
           </div>
-          <div class="stat-card">
+          <div class="stat-card${remaining >= 0 ? ' primary' : ''}">
             <div class="label">Kalan</div>
-            <div class="value" style="color:${remainColor}">${fmt(remaining)}</div>
+            <div class="value"${remaining >= 0 ? '' : ' style="color:var(--expense)"'}>${fmt(remaining)}</div>
           </div>
         </div>
         <div class="sections-grid">
         <div class="section-card">
           <div class="section-header" onclick="toggleSection('incomes')">
             <span class="section-arrow">${openSections.has('incomes') ? '▾' : '▸'}</span>
-            <span class="section-title" style="color:var(--income)">GELİRLER</span>
+            <span class="section-title" style="color:var(--income)">Gelirler</span>
             <span class="section-total" style="color:var(--income)">${fmt(totalIncome)}</span>
           </div>
           <div class="section-body" id="section-incomes" style="display:${openSections.has('incomes') ? 'block' : 'none'}">
             ${renderItemList(monthData.incomes, 'income', editingState && editingState.kind === 'income' ? editingState.idx : -1)}
             <div style="padding:10px 16px;">
-              <button onclick="addItem('income')" style="font-size:13px;color:var(--income);border:1px dashed var(--income);border-radius:6px;padding:6px 12px;">+ Yeni Gelir Ekle</button>
+              <button class="btn-add" onclick="addItem('income')">+ Yeni Gelir Ekle</button>
             </div>
           </div>
         </div>
         <div class="section-card">
           <div class="section-header" onclick="toggleSection('expenses')">
             <span class="section-arrow">${openSections.has('expenses') ? '▾' : '▸'}</span>
-            <span class="section-title" style="color:var(--expense)">GİDERLER</span>
+            <span class="section-title" style="color:var(--expense)">Giderler</span>
             <span class="section-total" style="color:var(--expense)">${fmt(totalExpense)}</span>
           </div>
           <div class="section-body" id="section-expenses" style="display:${openSections.has('expenses') ? 'block' : 'none'}">
             ${renderItemList(monthData.expenses, 'expense', editingState && editingState.kind === 'expense' ? editingState.idx : -1)}
             <div style="padding:10px 16px;">
-              <button onclick="addItem('expense')" style="font-size:13px;color:var(--expense);border:1px dashed var(--expense);border-radius:6px;padding:6px 12px;">+ Yeni Gider Ekle</button>
+              <button class="btn-add" onclick="addItem('expense')">+ Yeni Gider Ekle</button>
             </div>
           </div>
         </div>
@@ -822,7 +834,7 @@
         const paidCls = item.paid ? ' paid' : '';
         const noteHtml = item.note ? `<div class="item-note${paidCls}">${escHtml(item.note)}</div>` : '';
         const paidBtn = kind === 'expense'
-          ? `<button class="paid-btn${item.paid ? ' active' : ''}" onclick="togglePaid('${item.id}')" title="${item.paid ? 'Ödenmedi olarak işaretle' : 'Ödendi olarak işaretle'}" aria-pressed="${item.paid ? 'true' : 'false'}">✓</button>`
+          ? `<button class="paid-btn${item.paid ? ' active' : ''}" onclick="togglePaid('${item.id}')" title="${item.paid ? 'Ödenmedi olarak işaretle' : 'Ödendi olarak işaretle'}" aria-label="${item.paid ? 'Ödenmedi olarak işaretle' : 'Ödendi olarak işaretle'}" aria-pressed="${item.paid ? 'true' : 'false'}">${ICON.check}</button>`
           : '';
         return `
           <div class="item-row${paidCls}" draggable="true" data-kind="${kind}" data-idx="${idx}" data-paid="${item.paid ? 1 : 0}"
@@ -833,8 +845,8 @@
             <span class="item-amount" style="color:${amtColor}">${fmt(item.amount)}</span>
             <div class="item-actions">
               ${paidBtn}
-              <button onclick="editItem('${kind}', ${idx})">✏</button>
-              <button onclick="deleteItem('${kind}', ${idx})" style="color:var(--expense)">🗑</button>
+              <button onclick="editItem('${kind}', ${idx})" aria-label="Düzenle" title="Düzenle">${ICON.pencil}</button>
+              <button onclick="deleteItem('${kind}', ${idx})" aria-label="Sil" title="Sil" style="color:var(--expense)">${ICON.trash}</button>
             </div>
           </div>${noteHtml}`;
       }).join('');
@@ -1082,8 +1094,8 @@
                    <span class="type-warn" id="tw-${t.id}"></span>`
                 : `<span style="width:18px;height:18px;border-radius:50%;background:${safeColor(t.color)};display:inline-block;flex-shrink:0"></span>
                    <span style="flex:1">${escHtml(t.name)}</span>
-                   <button style="font-size:12px;border:1px solid var(--border);border-radius:4px;padding:2px 7px;" onclick="startTypeEdit('${t.id}')">✏</button>
-                   <button class="type-del-btn" onclick="deleteType('${t.id}')">🗑</button>
+                   <button class="type-edit-btn" onclick="startTypeEdit('${t.id}')" aria-label="Düzenle">${ICON.pencil}</button>
+                   <button class="type-del-btn" onclick="deleteType('${t.id}')" aria-label="Sil">${ICON.trash}</button>
                    <span class="type-warn" id="tw-${t.id}"></span>`
               }
             </div>`).join('')}
@@ -1195,7 +1207,7 @@
             <strong>Veri yüklenemedi.</strong> localStorage bozulmuş olabilir.
             <br><br>
             <button onclick="clearStorage()" style="background:var(--expense);color:#fff;border:none;border-radius:6px;padding:8px 16px;cursor:pointer;font-size:14px;">
-              🗑 Veriyi Temizle ve Başa Dön
+              Veriyi Temizle ve Başa Dön
             </button>
           </div>`;
       }
@@ -1355,7 +1367,7 @@
         <div class="pkg-page">
           <div class="pkg-page-left search-left">
             <div class="pkg-page-left-header">
-              <span style="font-size:15px;font-weight:700;">🔍 Ara</span>
+              <span style="font-size:15px;font-weight:700;">Ara</span>
               <input id="search-input" class="search-input" type="search" placeholder="Kalem adı..." autocomplete="off"
                 value="${escHtml(searchQuery)}" oninput="setSearchQuery(this.value)">
               <div class="search-kinds">
@@ -1490,7 +1502,7 @@
     const REPORT_SERIES = [
       { field: 'income',    label: 'Gelir', color: 'var(--income)' },
       { field: 'expense',   label: 'Gider', color: 'var(--expense)' },
-      { field: 'remaining', label: 'Kalan', color: 'var(--remaining)' },
+      { field: 'remaining', label: 'Kalan', color: 'var(--chart-remaining)' },
     ];
 
     function openAllTimeReport() {
@@ -1807,7 +1819,7 @@
                 <div class="pkg-item-name">${depth ? '<span class="pkg-child-mark">↳</span>' : ''}${escHtml(p.name || 'İsimsiz Paket')}</div>
                 <div class="pkg-item-total">${fmt(pkgTotal(p))}</div>
               </div>
-              <button class="pkg-item-delete" title="Paketi sil" aria-label="Paketi sil" onclick="event.stopPropagation();deletePackage('${p.id}')">🗑</button>
+              <button class="pkg-item-delete" title="Paketi sil" aria-label="Paketi sil" onclick="event.stopPropagation();deletePackage('${p.id}')">${ICON.trash}</button>
             </div>`;
           }).join('')
         : '<div style="padding:16px;font-size:12px;color:var(--text-muted);text-align:center;">Henüz paket yok.</div>';
@@ -1820,7 +1832,7 @@
         <div class="pkg-page">
           <div class="pkg-page-left">
             <div class="pkg-page-left-header">
-              <span style="font-size:15px;font-weight:700;">🏦 Birikimler</span>
+              <span style="font-size:15px;font-weight:700;">Birikimler</span>
             </div>
             <div class="pkg-list-scroll">${pkgListHtml}</div>
             <button class="pkg-new-btn" onclick="pkgNewPackage()">+ Yeni Paket</button>
@@ -1927,7 +1939,7 @@
       return `<div class="pkg-editor">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
           <h3 style="font-size:15px;font-weight:700;">${id ? 'Paketi Düzenle' : (parent ? 'Yeni Alt Paket' : 'Yeni Paket')}</h3>
-          ${id ? `<button onclick="pkgShowDetail('${id}')" style="font-size:12px;padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);cursor:pointer;">📋 Detayı Gör</button>` : ''}
+          ${id ? `<button onclick="pkgShowDetail('${id}')" style="font-size:12px;padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);cursor:pointer;">Detayı gör</button>` : ''}
         </div>
         <div class="pkg-field">
           <label>Paket Adı</label>
@@ -2026,10 +2038,10 @@
 
       return `<div class="pkg-editor">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-          <h3 style="font-size:15px;font-weight:700;">📋 ${escHtml(pkg.name)}</h3>
+          <h3 style="font-size:15px;font-weight:700;">${escHtml(pkg.name)}</h3>
           <div style="display:flex;gap:6px;">
             ${pkgChild(pkg) ? '' : `<button onclick="pkgNewChild('${id}')" style="${btnStyle}">+ Alt Paket Ekle</button>`}
-            <button onclick="pkgOpenEditor('${id}')" style="${btnStyle}">✏️ Düzenle</button>
+            <button onclick="pkgOpenEditor('${id}')" style="${btnStyle}">Düzenle</button>
           </div>
         </div>
         <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">
