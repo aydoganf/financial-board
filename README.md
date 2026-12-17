@@ -43,6 +43,6 @@ open index.html
 - Vanilla HTML5 / CSS3 / JavaScript
 - Bağımlılık yok, build adımı yok
 - Yazı tipi: Manrope (Google Fonts); çevrimdışıyken sistem fontu kullanılır
-- Renkler `:root` değişkenlerinde (Teal paleti)
+- Renkler `:root` değişkenlerinde (Lacivert paleti)
 - Veri anahtarı: `localStorage['financial-board-v1']`
 - Uzak depo: [JSONBin.io](https://jsonbin.io)

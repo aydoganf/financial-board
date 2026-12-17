@@ -10,20 +10,20 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #f4f6f5;
+      --bg: #f5f6fa;
       --surface: #ffffff;
-      --border: #dcebe9;
-      --border-strong: #86b9b5;
-      --text: #2c3334;
-      --text-muted: #5e686a;
-      --brand: #2d5c65;
+      --border: #e2e5ef;
+      --border-strong: #9aa3c7;
+      --text: #1c2233;
+      --text-muted: #5a6177;
+      --brand: #2b3a8c;
       --on-brand: #ffffff;
-      --soft: #e1f0ee;
+      --soft: #e7eaf8;
       --income: #1d6b45;
       --expense: #a8321f;
       --expense-soft: #f7e4e0;
-      --remaining: #2d5c65;
-      --chart-remaining: #4f9a97;
+      --remaining: #2b3a8c;
+      --chart-remaining: #6874b8;
       --sidebar-w: 232px;
       --pad-y: 24px;
       --pad-x: 32px;
@@ -170,7 +170,7 @@
     #toast { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
     .toast-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; box-shadow: 0 4px 16px rgba(0,0,0,.15); opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; min-width: 220px; }
     .toast-item.visible { opacity: 1; transform: translateY(0); }
-    .toast-item.loading { background: #152d32; color: #e1f0ee; }
+    .toast-item.loading { background: #1b2459; color: #e7eaf8; }
     .toast-item.success { background: var(--income); color: #fff; }
     .toast-item.error { background: var(--expense); color: #fff; }
     /* Savings Packages — page layout */
@@ -292,7 +292,7 @@
       #sidebar { display: none; }
       #tabbar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 64px; flex-shrink: 0; background: var(--surface); border-top: 1px solid var(--border); }
       #toast { bottom: 80px; right: 16px; left: 16px; }
-      body.sheet-open #sheet-backdrop { display: block; position: fixed; inset: 0; z-index: 250; background: rgba(21,45,50,.45); }
+      body.sheet-open #sheet-backdrop { display: block; position: fixed; inset: 0; z-index: 250; background: rgba(28,34,51,.45); }
       body.sheet-open #sheet { display: flex; flex-direction: column; gap: 4px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 260; max-height: 85dvh; overflow-y: auto; padding: 8px 16px 24px; background: var(--surface); border-radius: 24px 24px 0 0; }
       .strip-months { display: flex; overflow-x: auto; scrollbar-width: none; }
       .strip-months::-webkit-scrollbar { display: none; }
