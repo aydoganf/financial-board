@@ -13,7 +13,8 @@ Kişisel gelir-gider takibi için tek dosyalı (`index.html`) bir web uygulamas�
 - **Çoklu ay girişi** — bir kalemi otomatik olarak N aya yayma
 - **Ay klonlama** — önceki bir ayın verilerini aktif aya kopyalama
 - **Sürükle & bırak** — kalemler liste içinde yeniden sıralanabilir
-- **Mobil uyumlu** — hamburger menü ile drawer navigasyon (≤640px)
+- **Sol menü + ay şeridi** — Aylar, Ara, Raporlar, Birikimler, Veri ve Ayarlar solda; ay sayfasının üstünde yıl seçici ve 12 aylık şerit
+- **Mobil uyumlu** — ≤640px'te sol menü ☰ ile açılan çekmece, ay şeridi yatay kayar
 - **JSON dışa/içe aktarım** — verileri dosyaya kaydet veya dosyadan yükle
 - **Uzak senkronizasyon** — JSONBin üzerinden GET/PUT ile yedekle ve geri yükle
 - **localStorage** — veriler tarayıcıda otomatik saklanır
@@ -28,17 +29,19 @@ open index.html
 
 ## Veri Yönetimi
 
-| Buton | İşlev |
+| Menü | İşlev |
 |-------|-------|
-| ⬇ Dışa Aktar | Tüm veriyi `.json` dosyası olarak indirir |
-| ⬆ İçe Aktar | JSON dosyasından veri yükler (mevcut veriyi siler) |
-| ☁ Uzaktan Al | Uzak depodan veriyi çeker ve localStorage'ı günceller |
-| ☁ Uzağa Gönder | Mevcut veriyi uzak depoya gönderir |
-| 🗑 Temizle | localStorage'ı tamamen sıfırlar |
+| Veri › Dışa aktar | Tüm veriyi `.json` dosyası olarak indirir |
+| Veri › İçe aktar | JSON dosyasından veri yükler (mevcut veriyi siler) |
+| Veri › Uzaktan al | Uzak depodan veriyi çeker ve localStorage'ı günceller |
+| Veri › Uzağa gönder | Mevcut veriyi uzak depoya gönderir |
+| Veri › Temizle | localStorage'ı tamamen sıfırlar |
 
 ## Teknik
 
 - Vanilla HTML5 / CSS3 / JavaScript
 - Bağımlılık yok, build adımı yok
+- Yazı tipi: Manrope (Google Fonts); çevrimdışıyken sistem fontu kullanılır
+- Renkler `:root` değişkenlerinde (Teal paleti)
 - Veri anahtarı: `localStorage['financial-board-v1']`
 - Uzak depo: [JSONBin.io](https://jsonbin.io)
