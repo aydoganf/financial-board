@@ -222,6 +222,10 @@
       #mobile-bar .brand-mark { width: 32px; height: 32px; }
       #btn-menu { display: flex; }
       #sidebar .brand { display: none; }
+      .strip-months { display: flex; overflow-x: auto; scrollbar-width: none; }
+      .strip-months::-webkit-scrollbar { display: none; }
+      .strip-month { flex: 0 0 56px; }
+      .page-title { font-size: 22px; }
 
       #sidebar {
         position: fixed;
@@ -504,6 +508,14 @@
       renderContent();
     }
 
+    // On narrow screens the strip scrolls sideways: keep the open month in the middle.
+    function centerStripMonth() {
+      const wrap = document.querySelector('.strip-months');
+      const active = wrap && wrap.querySelector('.strip-month.active');
+      if (!active || wrap.scrollWidth <= wrap.clientWidth) return;
+      wrap.scrollLeft += active.getBoundingClientRect().left - wrap.getBoundingClientRect().left - (wrap.clientWidth - active.offsetWidth) / 2;
+    }
+
     function setStripYear(delta) {
       stripYear += delta;
       const el = document.getElementById('month-strip');
@@ -615,6 +627,7 @@
           ${renderPieChart(monthData.expenses, state.expenseTypes, 'Gider Dağılımı', 'var(--expense)')}
         </div>
       `;
+      centerStripMonth();
     }
 
     function renderPieChart(items, types, title, accentColor) {
