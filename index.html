@@ -31,7 +31,11 @@
     body { font-family: 'Manrope', system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; height: 100dvh; overflow: hidden; }
     button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }
     :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-    #content { flex: 1; min-width: 0; overflow-y: auto; padding: var(--pad-y) var(--pad-x); }
+    #main-col { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+    #content { flex: 1; min-height: 0; overflow-y: auto; padding: var(--pad-y) var(--pad-x); }
+    #demo-banner { flex-shrink: 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 12px; padding: 8px 16px; font-size: 13px; font-weight: 500; color: var(--brand); background: var(--soft); border-bottom: 1px solid var(--border); text-align: center; }
+    #demo-banner[hidden] { display: none; }
+    #demo-banner button { font-weight: 700; text-decoration: underline; color: var(--brand); }
     /* Sidebar */
     #sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 20px; }
     .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
@@ -409,7 +413,13 @@
     </div>
   </nav>
   <input type="file" id="import-file-input" accept=".json" style="display:none">
-  <main id="content"></main>
+  <div id="main-col">
+    <div id="demo-banner" role="status" hidden>
+      <span>Örnek verilerle açıldı. Kendi verilerine başlamak için:</span>
+      <button onclick="clearDemoData()">Örnek verileri temizle</button>
+    </div>
+    <main id="content"></main>
+  </div>
   <nav id="tabbar" aria-label="Ana menü">
     <button class="tab-item" data-nav="months" onclick="openMonths()"><span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>Aylar</button>
     <button class="tab-item" data-nav="packages" onclick="closeSheet();openPackages()"><span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="m12 2 9 5H3z"/></svg></span>Birikimler</button>
@@ -521,16 +531,93 @@
       }
     }
 
-    function initState() {
-      const saved = loadState();
-      state = saved || {
+    function emptyState() {
+      return {
         incomeTypes: DEFAULT_INCOME_TYPES.map(t => ({ ...t })),
         expenseTypes: DEFAULT_EXPENSE_TYPES.map(t => ({ ...t })),
         months: {},
         savingsPackages: [],
         debts: [],
       };
+    }
+
+    // True only when nothing was ever saved (not when the saved data is unreadable)
+    function isFirstRun() {
+      try { return localStorage.getItem(STORAGE_KEY) === null; } catch (e) { return false; }
+    }
+
+    function initState() {
+      const firstRun = isFirstRun();
+      state = loadState() || (firstRun ? demoState() : emptyState());
       normalizeState();
+      if (firstRun) saveState();
+    }
+
+    // Three months of sample data ending this month, so a first-time visitor sees every page filled in
+    function demoState() {
+      const s = emptyState();
+      s.isDemo = true;
+      const now = new Date();
+      const monthKey = back => {
+        const d = new Date(now.getFullYear(), now.getMonth() - back, 1);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      };
+      const day = offset => {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+      const item = (name, amount, typeId, extra = {}) => ({ id: uuid(), name, amount, typeId, note: '', ...extra });
+      const keys = [monthKey(2), monthKey(1), monthKey(0)];
+      keys.forEach((key, i) => {
+        const current = i === 2;
+        const incomes = [item('Maaş', 85000, 'it1'), item('Kira geliri', 15000, 'it3')];
+        if (i !== 1) incomes.push(item('Serbest iş', [12000, 0, 9500][i], 'it2'));
+        const expenses = [
+          item('Market', [9800, 11200, 10400][i], 'et2'),
+          item('Akaryakıt', [4000, 4500, 4200][i], 'et4'),
+          item('Spor salonu', 1200, 'et7'),
+          item('Kira', 25000, 'et1', { note: 'Ev kirası' }),
+          item('Faturalar', [3150, 2890, 3420][i], 'et3'),
+        ];
+        // past months are fully paid; this month only rent and bills (unpaid items stay first)
+        expenses.forEach((e, j) => { if (!current || j >= 3) e.paid = true; });
+        s.months[key] = { incomes, expenses };
+      });
+      const fund = { id: uuid(), name: 'Acil durum fonu', mode: 'rate', effectiveRate: 30, fixedAmount: 0, months: keys, extraItems: [], parentId: null };
+      s.savingsPackages = [
+        fund,
+        { id: uuid(), name: 'Tatil', mode: 'fixed', effectiveRate: 0, fixedAmount: 5000, months: keys.slice(1), extraItems: [], parentId: fund.id },
+        { id: uuid(), name: 'Araba', mode: 'fixed', effectiveRate: 0, fixedAmount: 10000, months: keys, extraItems: [{ label: 'Eski araç satışı', amount: 150000 }], parentId: null },
+      ];
+      const pay = (offset, amount, note = '') => ({ id: uuid(), date: day(offset), amount, note });
+      s.debts = [
+        { id: uuid(), direction: 'lent', person: 'Ahmet', amount: 20000, unit: 'TRY', date: day(-60), dueDate: day(-10), note: 'Ev taşıma için', payments: [pay(-40, 5000), pay(-20, 5000)] },
+        { id: uuid(), direction: 'borrowed', person: 'Ayşe', amount: 1000, unit: 'USD', date: day(-30), dueDate: day(5), note: '', payments: [pay(-5, 250, 'İlk taksit')] },
+        { id: uuid(), direction: 'lent', person: 'Mehmet', amount: 2, unit: 'CEYREK', date: day(-90), dueDate: day(-30), note: '', payments: [pay(-50, 1), pay(-35, 1)] },
+      ];
+      return s;
+    }
+
+    // Replace everything with an empty start and open this month
+    function startEmpty() {
+      state = emptyState();
+      saveState();
+      editingState = null;
+      selectedDebtId = null;
+      debtEditing = null;
+      editingPkgId = null;
+      pkgDetailId = null;
+      searchSelectedKey = null;
+      selectMonth(currentMonthKey());
+    }
+
+    function clearDemoData() {
+      if (!confirm('Örnek veriler silinecek ve boş bir başlangıç yapılacak. Emin misiniz?')) return;
+      startEmpty();
+    }
+
+    function renderDemoBanner() {
+      document.getElementById('demo-banner').hidden = !state.isDemo;
     }
 
     // Fill in collections added after older backups / remote data were saved
@@ -654,6 +741,7 @@
     }
 
     function renderContent() {
+      renderDemoBanner();
       const content = document.getElementById('content');
       if (activePackagesView) { renderPackagesPage(); return; }
       if (activeSearchView) { renderSearchPage(); return; }
@@ -1485,6 +1573,7 @@
         showToast('Ayarlar > Remote DB bölümünden bağlantı bilgilerini girin.', 'error');
         return;
       }
+      if (state.isDemo && !confirm('Şu an örnek veriler yüklü. Gönderirsen uzak depodaki veriler bu örnek verilerle değiştirilecek. Devam edilsin mi?')) return;
       const t = showToast('Uzağa gönderiliyor…', 'loading');
       try {
         const res = await fetch(`https://api.jsonbin.io/v3/b/${cfg.binId}`, {
@@ -2768,13 +2857,10 @@
       document.getElementById('btn-data').setAttribute('aria-expanded', 'false');
     }
 
+    // Saves an empty start rather than removing the key, which would bring the sample data back
     function clearStorage() {
       if (!confirm('Tüm veriler silinecek. Emin misiniz?')) return;
-      localStorage.removeItem('financial-board-v1');
-      state = initState();
-      saveState();
-      renderSidebar();
-      renderContent();
+      startEmpty();
     }
 
     function exportData() {
