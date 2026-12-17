@@ -15,7 +15,7 @@ Kanvastaki mobil öneriler (`MobilAy`, `MobilYil`, `MobilMenu` artboard'ları, h
 
 ## 2. Ay sayfası (mobil)
 
-- **Özet**: üç kart yerine tek kart (`.summary-mobile`, masaüstünde gizli): "Kalan" + büyük tutar; gelir > 0 ise ince harcama çubuğu ve başlık satırında "Gelirin %N'i harcandı"; altta yan yana Gelir / Gider. Kart `--brand` zemin; kalan negatifse `--expense` zemin. `#summary-strip` mobilde gizlenir.
+- **Özet**: üç kart yerine tek kart (`.summary-mobile`, masaüstünde gizli): "Kalan" + büyük tutar; gelir > 0 ise ince harcama çubuğu ve altında "Harcama oranı %N" (Türkçe ek uyumu sayıya göre değiştiği için ekli cümle yerine); altta yan yana Gelir / Gider. Kart `--brand` zemin; kalan negatifse `--expense` zemin. `#summary-strip` mobilde gizlenir.
 - **Kalem satırı**: sürükleme tutamağı, ✏ ve 🗑 gizlenir; ✓ (yalnız giderde) ve ⋯ kalır, 36 px. Not satırı soldan 12 px hizalı.
 - **Pasta grafikler**: grafik üstte ortalı, açıklama altta tam genişlik (tip adları kesilmez).
 
@@ -23,7 +23,7 @@ Kanvastaki mobil öneriler (`MobilAy`, `MobilYil`, `MobilMenu` artboard'ları, h
 
 Tablo yerine (`.year-mobile`, masaüstünde gizli; tablo mobilde gizli):
 - Üstte yıl toplamı kartı (`--brand`): "Yılın kalanı · N ay", büyük tutar, yan yana Gelir / Gider.
-- Ay kartları listesi: ay adı, altında "Gelir … · Gider …", sağda kalan (negatifse `--expense`) ve ›; dokununca o ay açılır.
+- Ay kartları listesi: ay adı, altında kısa biçimde "Gelir ₺224B · Gider ₺120,5B" (`fmtShort`, tek satıra sığsın diye), sağda kalan (negatifse `--expense`) ve ›; dokununca o ay açılır.
 - "Verisini temizle" düğmesi başlıkta kalır.
 
 ## Kapsam Dışı
