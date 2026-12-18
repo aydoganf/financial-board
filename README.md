@@ -28,6 +28,14 @@ Kişisel gelir-gider takibi için tek dosyalı (`index.html`) bir web uygulamas�
 open index.html
 ```
 
+## Telefona uygulama olarak yükleme (Android)
+
+1. Telefonda Chrome ile `https://aydoganf.github.io/financial-board/` adresini aç.
+2. Menü (⋮) › **Uygulamayı yükle** (ya da **Ana ekrana ekle**).
+3. Ana ekrandaki **Finansal Pano** ikonu uygulamayı tam ekran açar; internet yokken de çalışır.
+
+Veriler tarayıcıdakiyle aynıdır (aynı adres, aynı localStorage). Yeni bir sürüm push edildiğinde uygulama internete bağlanınca otomatik güncellenir. Geri alma adımları: `docs/pwa-rollback.md`.
+
 ## Veri Yönetimi
 
 | Menü | İşlev |
@@ -42,6 +50,7 @@ open index.html
 
 - Vanilla HTML5 / CSS3 / JavaScript
 - Bağımlılık yok, build adımı yok
+- PWA: `manifest.webmanifest`, `sw.js` (ağ öncelikli, çevrimdışı önbellek), `icons/`
 - Yazı tipi: Manrope (Google Fonts); çevrimdışıyken sistem fontu kullanılır
 - Renkler `:root` değişkenlerinde (Lacivert paleti)
 - Veri anahtarı: `localStorage['financial-board-v1']`
