@@ -233,6 +233,18 @@
     .pkg-item-main { flex: 1; min-width: 0; }
     .pkg-list-item .pkg-item-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pkg-list-item .pkg-item-total { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .pkg-page-left.plan-left, .pkg-page-left.asset-left { width: 280px; }
+    .pkg-chain { margin: 0 10px 10px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); }
+    .pkg-chain .pkg-list-item + .pkg-list-item { border-top: 1px solid var(--border); }
+    .pkg-item-amount { font-size: 13px; font-weight: 800; color: var(--income); white-space: nowrap; }
+    .pkg-chain-total { display: flex; justify-content: space-between; padding: 8px 12px; font-size: 12px; font-weight: 700; background: var(--bg); border-top: 1px solid var(--border); }
+    .pkg-chain-total span:last-child { color: var(--brand); }
+    .savings-tabs { margin-top: 10px; }
+    .asset-tiles { display: grid; grid-template-columns: 1fr; gap: 4px; margin-top: 10px; }
+    .asset-tile { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); min-width: 0; }
+    .asset-tile span { font-size: 11px; color: var(--text-muted); }
+    .asset-tile strong { font-size: 13px; line-height: 17px; font-weight: 800; color: var(--brand); text-align: right; }
+    .asset-group-title { padding: 10px 16px 4px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--text-muted); text-transform: uppercase; }
     .pkg-item-delete { flex-shrink: 0; margin-left: auto; padding: 4px 6px; font-size: 13px; line-height: 1; border: none; border-radius: 4px; background: none; color: var(--text-muted); cursor: pointer; opacity: .55; }
     .pkg-item-delete:hover { background: var(--expense-soft); color: var(--expense); opacity: 1; }
     .pkg-new-btn { margin: 8px 12px 12px; padding: 8px; font-size: 13px; border: 1px dashed var(--border); border-radius: 6px; background: none; cursor: pointer; color: var(--text-muted); }
@@ -408,17 +420,18 @@
 
       .pkg-page { flex-direction: column; }
       .pkg-page-left { width: 100%; border-right: none; border-bottom: 1px solid var(--border); max-height: 180px; }
-      .pkg-list-scroll { display: flex; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
-      .pkg-list-item { white-space: nowrap; border-left: none; border-bottom: 3px solid transparent; padding: 8px 12px; }
-      .pkg-list-item.active { border-bottom-color: var(--remaining); border-left: none; background: var(--soft); }
-      .pkg-list-item.child { padding-left: 12px; }
       .pkg-editor { padding: 16px; }
       .pkg-detail-table th, .pkg-detail-table td { padding-left: 6px; padding-right: 6px; }
-      .pkg-new-btn { white-space: nowrap; margin: 4px 8px; }
       .pkg-page-left-header { padding: 10px 12px 6px; }
       .pkg-months-grid { grid-template-columns: repeat(2, 1fr); }
       .pkg-page-left.search-left { width: 100%; max-height: 45vh; }
       .debt-page .debt-left { width: 100%; max-height: none; flex: 1; border-bottom: none; }
+      .plan-page .pkg-page-left, .asset-page .pkg-page-left { width: 100%; max-height: none; flex: 1; border-bottom: none; }
+      .asset-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .asset-tile { display: block; padding: 8px 10px; border-radius: 12px; }
+      .asset-tile span, .asset-tile strong { display: block; text-align: left; }
+      .plan-page:not(.has-detail) .pkg-page-right, .asset-page:not(.has-detail) .pkg-page-right { display: none; }
+      .plan-page.has-detail .pkg-page-left, .asset-page.has-detail .pkg-page-left { display: none; }
       .debt-page:not(.has-detail) .pkg-page-right { display: none; }
       .debt-page.has-detail .debt-left { display: none; }
       .debt-back { display: inline-flex; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--brand); padding: 6px 0; }
@@ -586,6 +599,7 @@
         months: {},
         savingsPackages: [],
         debts: [],
+        assets: [],
       };
     }
 
@@ -643,6 +657,14 @@
         { id: uuid(), direction: 'borrowed', person: 'Ayşe', amount: 1000, unit: 'USD', date: day(-30), dueDate: day(5), note: '', payments: [pay(-5, 250, 'İlk taksit')] },
         { id: uuid(), direction: 'lent', person: 'Mehmet', amount: 2, unit: 'CEYREK', date: day(-90), dueDate: day(-30), note: '', payments: [pay(-50, 1), pay(-35, 1)] },
       ];
+      const asset = (name, unit, amount, note, offset) => ({ id: uuid(), name, unit, amount, note, updatedAt: day(offset) });
+      s.assets = [
+        asset('Vadesiz hesap', 'TRY', 45000, '', -2),
+        asset('Vadeli mevduat', 'TRY', 200000, 'Vade sonu ay başında', -20),
+        asset('Dolar hesabı', 'USD', 3200, '', -10),
+        asset('Gram altın', 'GRAM', 42, 'Hesapta', -30),
+        asset('Çeyrek altın', 'CEYREK', 6, 'Kasada', -60),
+      ];
       return s;
     }
 
@@ -672,6 +694,7 @@
     function normalizeState() {
       if (!state.savingsPackages) state.savingsPackages = [];
       if (!state.debts) state.debts = [];
+      if (!state.assets) state.assets = [];
     }
 
     function ensureMonth(key) {
@@ -2055,11 +2078,16 @@
       document.getElementById('debt-person-label').textContent = dir === 'lent' ? 'Kime verdim' : 'Kimden aldım';
     }
 
-    function setDebtUnit(unit) {
+    // Switch an amount field (built by debtAmountField) to another unit's symbol / label
+    function updateAmountUnit(id, unit) {
       const u = DEBT_UNITS[unit];
-      document.getElementById('debt-amount-label').textContent = 'Tutar' + (u.suffix ? ` (${u.suffix})` : '');
-      document.getElementById('debt-amount-prefix').textContent = u.symbol || '';
-      document.getElementById('debt-amount-field').classList.toggle('no-prefix', !u.symbol);
+      document.getElementById(`${id}-label`).textContent = 'Tutar' + (u.suffix ? ` (${u.suffix})` : '');
+      document.getElementById(`${id}-prefix`).textContent = u.symbol || '';
+      document.getElementById(`${id}-field`).classList.toggle('no-prefix', !u.symbol);
+    }
+
+    function setDebtUnit(unit) {
+      updateAmountUnit('debt-amount', unit);
     }
 
     function saveDebt() {
@@ -2539,6 +2567,9 @@
     let editingPkgId = null;
     let pkgDetailId = null; // when set, right panel shows detail view
     let newPkgParentId = null; // when creating a new package: parent id for a child package
+    let savingsTab = null; // 'assets' | 'plans'
+    let pkgDetailOpen = false; // mobile: show the plan detail/editor instead of the list
+    let assetEditing = null; // null | 'new' | asset id
 
     function pkgMonthRemaining(key) {
       const d = state.months[key];
@@ -2640,42 +2671,72 @@
       } else {
         pkgDetailId = null;
       }
+      if (!savingsTab) savingsTab = state.assets.length ? 'assets' : 'plans';
+      pkgDetailOpen = false; // mobile starts on the list
+      assetEditing = null;
       renderSidebar();
       renderContent();
     }
 
+    function setSavingsTab(tab) {
+      savingsTab = tab;
+      pkgDetailOpen = false;
+      assetEditing = null;
+      renderPackagesPage();
+    }
+
+    function savingsTabsHtml() {
+      const tab = (key, label) => `<button class="search-kind${savingsTab === key ? ' active' : ''}" role="tab" aria-selected="${savingsTab === key}" onclick="setSavingsTab('${key}')">${label}</button>`;
+      return `<div class="search-kinds savings-tabs" role="tablist" aria-label="Birikimler">${tab('assets', 'Varlıklarım')}${tab('plans', 'Planlarım')}</div>`;
+    }
+
     function renderPackagesPage() {
+      if (savingsTab === 'assets') renderAssetsPage(); else renderPlansPage();
+    }
+
+    function pkgSummary(p) {
+      const how = p.mode === 'fixed' ? `Sabit ${fmt(p.fixedAmount || 0)} / ay` : `Oran %${p.effectiveRate || 0}`;
+      return `${how} · ${pkgMonthKeys(p).length} ay`;
+    }
+
+    function renderPlansPage() {
       const content = document.getElementById('content');
-      // each root followed by its chain of child packages
-      const ordered = state.savingsPackages
-        .filter(p => !pkgParent(p))
-        .flatMap(root => pkgChain(root).map((p, depth) => ({ p, depth })));
-      const pkgListHtml = ordered.length
-        ? ordered.map(({ p, depth }) => {
-            const isActive = editingPkgId === p.id && !pkgDetailId;
-            const isDetail = pkgDetailId === p.id;
-            return `<div class="pkg-list-item${isActive || isDetail ? ' active' : ''}${depth ? ' child' : ''}"${depth ? ` style="--depth:${depth}"` : ''} onclick="pkgSelectItem('${p.id}')">
-              <div class="pkg-item-main">
-                <div class="pkg-item-name">${depth ? '<span class="pkg-child-mark">↳</span>' : ''}${escHtml(p.name || 'İsimsiz Paket')}</div>
-                <div class="pkg-item-total">${fmt(pkgTotal(p))}</div>
-              </div>
-              <button class="pkg-item-delete" title="Paketi sil" aria-label="Paketi sil" onclick="event.stopPropagation();deletePackage('${p.id}')">${ICON.trash}</button>
-            </div>`;
+      // one box per chain: root, its children indented, and the chain total
+      const roots = state.savingsPackages.filter(p => !pkgParent(p));
+      const pkgListHtml = roots.length
+        ? roots.map(root => {
+            const chain = pkgChain(root);
+            const rows = chain.map((p, depth) => {
+              const isActive = editingPkgId === p.id && !pkgDetailId;
+              const isDetail = pkgDetailId === p.id;
+              return `<div class="pkg-list-item${isActive || isDetail ? ' active' : ''}${depth ? ' child' : ''}"${depth ? ` style="--depth:${depth}"` : ''} onclick="pkgSelectItem('${p.id}')">
+                <div class="pkg-item-main">
+                  <div class="pkg-item-name">${depth ? '<span class="pkg-child-mark">↳</span>' : ''}${escHtml(p.name || 'İsimsiz plan')}</div>
+                  <div class="pkg-item-total">${pkgSummary(p)}</div>
+                </div>
+                <span class="pkg-item-amount">${fmt(pkgTotal(p))}</span>
+                <button class="pkg-item-delete" title="Planı sil" aria-label="Planı sil" onclick="event.stopPropagation();deletePackage('${p.id}')">${ICON.trash}</button>
+              </div>`;
+            }).join('');
+            const total = chain.length > 1
+              ? `<div class="pkg-chain-total"><span>Genel toplam</span><span>${fmt(pkgChainTotal(root))}</span></div>` : '';
+            return `<div class="pkg-chain">${rows}${total}</div>`;
           }).join('')
-        : '<div style="padding:16px;font-size:12px;color:var(--text-muted);text-align:center;">Henüz paket yok.</div>';
+        : '<div style="padding:16px;font-size:12px;color:var(--text-muted);text-align:center;">Henüz plan yok.</div>';
 
       const rightHtml = pkgDetailId
         ? buildPkgDetailHtml(pkgDetailId)
         : buildPkgEditorHtml(editingPkgId);
 
       content.innerHTML = `
-        <div class="pkg-page">
-          <div class="pkg-page-left">
+        <div class="pkg-page plan-page${pkgDetailOpen ? ' has-detail' : ''}">
+          <div class="pkg-page-left plan-left">
             <div class="pkg-page-left-header">
               <span style="font-size:15px;font-weight:700;">Birikimler</span>
+              ${savingsTabsHtml()}
             </div>
             <div class="pkg-list-scroll">${pkgListHtml}</div>
-            <button class="pkg-new-btn" onclick="pkgNewPackage()">+ Yeni Paket</button>
+            <button class="pkg-new-btn" onclick="pkgNewPackage()">+ Yeni plan</button>
           </div>
           <div class="pkg-page-right" id="pkg-right-panel">
             ${rightHtml}
@@ -2684,6 +2745,7 @@
     }
 
     function pkgSelectItem(id) {
+      pkgDetailOpen = true;
       editingPkgId = id;
       pkgDetailId = id;
       newPkgParentId = null;
@@ -2691,6 +2753,7 @@
     }
 
     function pkgOpenEditor(id) {
+      pkgDetailOpen = true;
       editingPkgId = id;
       pkgDetailId = null;
       newPkgParentId = null;
@@ -2698,6 +2761,7 @@
     }
 
     function pkgNewPackage() {
+      pkgDetailOpen = true;
       editingPkgId = null;
       pkgDetailId = null;
       newPkgParentId = null;
@@ -2705,6 +2769,7 @@
     }
 
     function pkgNewChild(parentId) {
+      pkgDetailOpen = true;
       editingPkgId = null;
       pkgDetailId = null;
       newPkgParentId = parentId;
@@ -2715,6 +2780,117 @@
       document.querySelectorAll('.pkg-mode').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
       document.getElementById('pkg-rate-field').style.display = mode === 'rate' ? '' : 'none';
       document.getElementById('pkg-fixed-field').style.display = mode === 'fixed' ? '' : 'none';
+    }
+
+    // ── Varlıklarım (holdings: current amounts only) ──────────
+    const ASSET_GROUPS = [
+      { label: 'Nakit (TL)', short: 'TL', units: ['TRY'] },
+      { label: 'Döviz', short: 'Döviz', units: ['USD', 'EUR'] },
+      { label: 'Altın', short: 'Altın', units: ['GRAM', 'CEYREK', 'YARIM', 'TAM'] },
+    ];
+
+    function renderAssetsPage() {
+      const unitOf = a => (DEBT_UNITS[a.unit] ? a.unit : 'TRY');
+      // per-unit totals, no currency conversion
+      const tiles = ASSET_GROUPS.map(g => {
+        const parts = g.units
+          .map(u => [u, state.assets.filter(a => unitOf(a) === u).reduce((sum, a) => sum + (a.amount || 0), 0)])
+          .filter(([, sum]) => sum > 0)
+          .map(([u, sum]) => fmtDebt(sum, u));
+        return `<div class="asset-tile"><span>${g.short}</span><strong>${parts.join(' · ') || '—'}</strong></div>`;
+      }).join('');
+      const groups = ASSET_GROUPS.map(g => {
+        const items = state.assets.filter(a => g.units.includes(unitOf(a))).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+        if (!items.length) return '';
+        return `<div class="asset-group">
+          <div class="asset-group-title">${g.label}</div>
+          ${items.map(a => `<button class="debt-item${assetEditing === a.id ? ' active' : ''}" onclick="editAsset('${a.id}')">
+            <span class="debt-item-top"><span class="debt-person">${escHtml(a.name)}</span><span class="debt-remaining">${fmtDebt(a.amount, unitOf(a))}</span></span>
+            <span class="debt-item-meta">${a.note ? escHtml(a.note) : 'Güncellendi ' + fmtDate(a.updatedAt)}</span>
+          </button>`).join('')}
+        </div>`;
+      }).join('');
+      const right = assetEditing ? buildAssetEditorHtml()
+        : '<div class="pkg-editor"><p style="font-size:13px;color:var(--text-muted);">Bir varlık seç ya da yeni varlık ekle.</p></div>';
+      document.getElementById('content').innerHTML = `
+        <div class="pkg-page asset-page${assetEditing ? ' has-detail' : ''}">
+          <div class="pkg-page-left asset-left">
+            <div class="pkg-page-left-header">
+              <span style="font-size:15px;font-weight:700;">Birikimler</span>
+              ${savingsTabsHtml()}
+              <div class="asset-tiles">${tiles}</div>
+            </div>
+            <div class="search-results">${groups || '<div class="search-empty">Henüz varlık yok.</div>'}</div>
+            <button class="pkg-new-btn" onclick="editAsset('new')">+ Varlık ekle</button>
+          </div>
+          <div class="pkg-page-right">${right}</div>
+        </div>`;
+    }
+
+    function buildAssetEditorHtml() {
+      const a = assetEditing === 'new' ? null : state.assets.find(x => x.id === assetEditing);
+      const unit = a && DEBT_UNITS[a.unit] ? a.unit : 'TRY';
+      return `<div class="pkg-editor">
+        <button class="debt-back" onclick="editAsset(null)">‹ Birikimler</button>
+        <div>
+          <h3 style="font-size:15px;font-weight:700;">${a ? escHtml(a.name) : 'Yeni varlık'}</h3>
+          ${a ? `<div class="debt-hint">Son güncelleme: ${fmtDate(a.updatedAt)}</div>` : ''}
+        </div>
+        <div class="pkg-field"><label for="asset-name">Ad</label><input type="text" id="asset-name" value="${escHtml(a ? a.name : '')}" placeholder="örn. Vadeli mevduat"></div>
+        <div class="debt-form-row">
+          <div class="pkg-field">${debtAmountField('asset-amount', unit, a ? fmtAmountInput(a.amount) : '')}</div>
+          <div class="pkg-field">
+            <label for="asset-unit">Birim</label>
+            <select id="asset-unit" onchange="updateAmountUnit('asset-amount', this.value)">
+              ${Object.entries(DEBT_UNITS).map(([k, u]) => `<option value="${k}"${k === unit ? ' selected' : ''}>${u.label}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="pkg-field"><label for="asset-note">Not</label><input type="text" id="asset-note" value="${escHtml(a ? a.note : '')}" placeholder="örn. Kasada, banka hesabı"></div>
+        <div class="pkg-save-bar">
+          <button class="btn-save" onclick="saveAsset()">Kaydet</button>
+          ${a ? `<button class="btn-danger" style="margin-left:auto;" onclick="deleteAsset('${a.id}')">Sil</button>` : '<button class="btn-cancel" onclick="editAsset(null)">Vazgeç</button>'}
+          <span class="edit-error" id="asset-error"></span>
+        </div>
+      </div>`;
+    }
+
+    function editAsset(id) {
+      assetEditing = id;
+      renderAssetsPage();
+      if (id === 'new') document.getElementById('asset-name').focus();
+    }
+
+    function saveAsset() {
+      const err = document.getElementById('asset-error');
+      const name = document.getElementById('asset-name').value.trim();
+      const amount = parseAmountInput(document.getElementById('asset-amount').value);
+      const unit = document.getElementById('asset-unit').value;
+      const note = document.getElementById('asset-note').value.trim();
+      if (!name) { err.textContent = 'Ad boş bırakılamaz.'; return; }
+      if (isNaN(amount) || amount < 0) { err.textContent = 'Geçerli bir tutar girin (≥ 0).'; return; }
+      const existing = assetEditing === 'new' ? null : state.assets.find(x => x.id === assetEditing);
+      if (existing) {
+        // the date tracks the amount, not the name or note
+        if (existing.amount !== amount || existing.unit !== unit) existing.updatedAt = todayKey();
+        Object.assign(existing, { name, amount, unit, note });
+      } else {
+        const created = { id: uuid(), name, amount, unit, note, updatedAt: todayKey() };
+        state.assets.push(created);
+        assetEditing = created.id;
+      }
+      saveState();
+      renderAssetsPage();
+      showToast('Varlık kaydedildi', 'success');
+    }
+
+    function deleteAsset(id) {
+      const a = state.assets.find(x => x.id === id);
+      if (!a || !confirm(`${a.name} silinecek. Emin misiniz?`)) return;
+      state.assets = state.assets.filter(x => x.id !== id);
+      assetEditing = null;
+      saveState();
+      renderAssetsPage();
     }
 
     function buildPkgEditorHtml(id) {
@@ -2760,8 +2936,8 @@
             <span>Dahil Edilecek Aylar</span>
             ${avail.length ? `<button type="button" id="pkg-toggle-all" onclick="toggleAllPkgMonths()" style="font-size:12px;font-weight:500;color:var(--remaining);">${avail.every(a => selected.includes(a.key)) ? 'Tümünü kaldır' : 'Tümünü seç'}</button>` : ''}
           </div>
-          <div class="pkg-inherit-note">Üst paketin (<strong>${escHtml(parent.name)}</strong>) aylarından seç — tutarlar bu pakete kalan kullanılabilir miktardır.</div>
-          ${avail.length ? `<div class="pkg-months-grid">${availHtml}</div>` : '<div style="font-size:12px;color:var(--text-muted);">Üst pakette seçili ay yok.</div>'}`;
+          <div class="pkg-inherit-note">Üst planın (<strong>${escHtml(parent.name)}</strong>) aylarından seç — tutarlar bu plana kalan kullanılabilir miktardır.</div>
+          ${avail.length ? `<div class="pkg-months-grid">${availHtml}</div>` : '<div style="font-size:12px;color:var(--text-muted);">Üst planda seçili ay yok.</div>'}`;
       } else {
         monthsFieldHtml = `
           <label>Dahil Edilecek Aylar</label>
@@ -2777,12 +2953,13 @@
         </tr>`).join('');
 
       return `<div class="pkg-editor">
+        <button class="debt-back" onclick="closePkgDetail()">‹ Birikimler</button>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-          <h3 style="font-size:15px;font-weight:700;">${id ? 'Paketi Düzenle' : (parent ? 'Yeni Alt Paket' : 'Yeni Paket')}</h3>
+          <h3 style="font-size:15px;font-weight:700;">${id ? 'Planı düzenle' : (parent ? 'Yeni alt plan' : 'Yeni plan')}</h3>
           ${id ? `<button onclick="pkgShowDetail('${id}')" style="font-size:12px;padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);cursor:pointer;">Detayı gör</button>` : ''}
         </div>
         <div class="pkg-field">
-          <label>Paket Adı</label>
+          <label>Plan adı</label>
           <input type="text" id="pkg-name" value="${escHtml(pkg ? pkg.name : '')}" placeholder="örn. Ev Alımı">
         </div>
         <div class="pkg-field">
@@ -2877,23 +3054,24 @@
       }
 
       return `<div class="pkg-editor">
+        <button class="debt-back" onclick="closePkgDetail()">‹ Birikimler</button>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
           <h3 style="font-size:15px;font-weight:700;">${escHtml(pkg.name)}</h3>
           <div style="display:flex;gap:6px;">
-            ${pkgChild(pkg) ? '' : `<button onclick="pkgNewChild('${id}')" style="${btnStyle}">+ Alt Paket Ekle</button>`}
+            ${pkgChild(pkg) ? '' : `<button onclick="pkgNewChild('${id}')" style="${btnStyle}">+ Alt plan ekle</button>`}
             <button onclick="pkgOpenEditor('${id}')" style="${btnStyle}">Düzenle</button>
           </div>
         </div>
         <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">
           ${pkg.mode === 'fixed' ? `Sabit: <strong>${pkgRateLabel(pkg)}</strong> / ay` : `Oran: <strong>${pkgRateLabel(pkg)}</strong>`}
-          ${parent ? ` · ↳ Üst paket: <a href="#" onclick="event.preventDefault();pkgSelectItem('${parent.id}')" style="color:var(--remaining);">${escHtml(parent.name)}</a>` : ''}
+          ${parent ? ` · ↳ Üst plan: <a href="#" onclick="event.preventDefault();pkgSelectItem('${parent.id}')" style="color:var(--remaining);">${escHtml(parent.name)}</a>` : ''}
         </div>
         <div class="section-card" style="overflow-x:auto;">
           <table class="pkg-detail-table">
             <thead><tr>
               <th>Kalem</th>
               <th style="text-align:right">Kullanılabilir</th>
-              <th style="text-align:right" title="Ayın kalanı − bu zincirdeki paketlerin o ay ayırdığı tutarların toplamı">Genel Kalan Miktar</th>
+              <th style="text-align:right" title="Ayın kalanı − bu zincirdeki planların o ay ayırdığı tutarların toplamı">Genel Kalan Miktar</th>
               <th style="text-align:right">Katkı</th>
             </tr></thead>
             <tbody>${rows || '<tr><td colspan="4" style="color:var(--text-muted);padding:16px;">Kalem yok.</td></tr>'}</tbody>
@@ -2909,6 +3087,7 @@
 
     function pkgShowDetail(id) {
       pkgDetailId = id;
+      pkgDetailOpen = true;
       renderPackagesPage();
     }
 
@@ -2983,14 +3162,20 @@
       const doomed = chain.slice(chain.indexOf(pkg)); // the package and everything below it
       const below = doomed.length - 1;
       const msg = below
-        ? `Bu paket ve altındaki ${below} paket silinecek. Emin misiniz?`
-        : 'Bu paketi silmek istediğinizden emin misiniz?';
+        ? `Bu plan ve altındaki ${below} plan silinecek. Emin misiniz?`
+        : 'Bu planı silmek istediğinizden emin misiniz?';
       if (!confirm(msg)) return;
       const ids = new Set(doomed.map(p => p.id));
       state.savingsPackages = state.savingsPackages.filter(p => !ids.has(p.id));
       editingPkgId = state.savingsPackages.length ? state.savingsPackages[0].id : null;
       pkgDetailId = null;
+      pkgDetailOpen = false;
       saveState();
+      renderPackagesPage();
+    }
+
+    function closePkgDetail() {
+      pkgDetailOpen = false;
       renderPackagesPage();
     }
 

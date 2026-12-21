@@ -15,6 +15,7 @@ Kişisel gelir-gider takibi için tek dosyalı (`index.html`) bir web uygulamas�
 - **Sürükle & bırak** — kalemler liste içinde yeniden sıralanabilir
 - **Borçlar** — verilen/alınan borçlar, vade takibi ve parçalı ödemelerle kalan tutar; ay hesaplarından bağımsız
 - **İşlemler** — her sayfadan hızlı gelir/gider ekleme: ay seçimi, tip, periyot, not; son eklenen kalemleri tek dokunuşla tekrar ekleme
+- **Birikimler** — *Varlıklarım*: elde bulunan TL, döviz ve altın (güncel miktar, birim bazında toplamlar); *Planlarım*: oran ya da sabit tutarlı birikim planları, bağımlı alt planlar ve zincir toplamı
 - **Sol menü + ay şeridi** — Aylar, İşlemler, Ara, Raporlar, Birikimler, Borçlar, Veri ve Ayarlar solda; ay sayfasının üstünde yıl seçici ve 12 aylık şerit
 - **Mobil uyumlu** — ≤640px'te alt sekmeler (Aylar · İşlemler · Birikimler · Borçlar · Diğer), ay şeridi yatay kayar
 - **JSON dışa/içe aktarım** — verileri dosyaya kaydet veya dosyadan yükle
