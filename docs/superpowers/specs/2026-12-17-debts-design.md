@@ -44,7 +44,7 @@ Payment = { id, date, amount, note }
 
 - Liste ve detay ayrı ekran: seçim/editör yokken sol panel tam ekran; varken yalnız sağ panel ve üstte **‹ Borçlar** geri düğmesi.
 - ≤400 px: detaydaki Tutar / Ödenen / Kalan kutuları alt alta (etiket solda, tutar sağda); üç sütunda 320 px'e sığmıyordu.
-- Sekme çubuğu: **Aylar · Birikimler · Borçlar · Ara · Diğer**. **Diğer** menüsünün en üstünde **Raporlar**; raporlar açıkken Diğer sekmesi aktif.
+- Sekme çubuğu: **Aylar · Birikimler · Borçlar · Ara · Diğer** (2026-12-21'den itibaren **Aylar · İşlemler · Birikimler · Borçlar · Diğer**; Ara Diğer'e taşındı — bkz. `2026-12-21-transactions-sheet-design.md`). **Diğer** menüsünün en üstünde **Raporlar**; raporlar açıkken Diğer sekmesi aktif.
 
 ## Masaüstü menü
 

@@ -71,6 +71,46 @@
     .sheet-item[data-danger], .sheet-item[data-danger] svg { color: var(--expense); }
     .sheet-item:disabled { opacity: .4; cursor: default; }
     .sheet-sep { height: 1px; flex-shrink: 0; background: var(--border); margin: 6px 0; }
+    body.sheet-open #sheet-backdrop { display: block; position: fixed; inset: 0; z-index: 250; background: rgba(28,34,51,.45); }
+    body.sheet-open #sheet { display: flex; flex-direction: column; gap: 4px; position: fixed; z-index: 260; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 32px)); max-height: 85vh; overflow-y: auto; padding: 20px; background: var(--surface); border-radius: 20px; }
+    body.sheet-open #sheet .sheet-handle { display: none; }
+    body.sheet-dialog #sheet { gap: 14px; }
+    /* İşlemler form */
+    .tx-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .tx-title { font-size: 18px; font-weight: 800; }
+    .tx-month { position: relative; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--brand); font-size: 13px; font-weight: 700; cursor: pointer; }
+    /* the native month picker sits invisibly on top of the Turkish label */
+    .tx-month input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+    .tx-month:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .tx-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+    .tx-recent { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .tx-recent .sheet-title { padding: 0 0 4px; }
+    .tx-recent-row { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+    .tx-recent-row + .tx-recent-row { border-top: 1px solid var(--border); }
+    .tx-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .tx-recent-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .tx-recent-name { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tx-recent-meta { font-size: 11px; color: var(--text-muted); }
+    .tx-recent-amount { font-size: 14px; font-weight: 800; white-space: nowrap; }
+    .tx-more { width: 100%; height: 36px; font-size: 13px; font-weight: 700; color: var(--brand); }
+    .tx-repeat { width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; border: 1px solid var(--border-strong); color: var(--brand); font-size: 18px; font-weight: 700; }
+    .tx-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); }
+    .tx-kind { height: 40px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--text-muted); }
+    .tx-kind.active { background: var(--surface); color: var(--kind); box-shadow: 0 0 0 1px var(--border); }
+    .tx-amount-wrap { display: block; text-align: center; }
+    .tx-amount-row { display: flex; align-items: baseline; justify-content: center; gap: 4px; font-size: 32px; font-weight: 800; }
+    .tx-amount-row input { width: 220px; border: 0; border-bottom: 2px solid var(--border); background: transparent; font-family: inherit; font-size: 32px; font-weight: 800; color: inherit; text-align: center; padding: 2px 0; }
+    .tx-amount-row input:focus { outline: none; border-bottom-color: currentColor; }
+    .tx-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .tx-chips::-webkit-scrollbar { display: none; }
+    .tx-chip { flex-shrink: 0; height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--border); display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .tx-chip.active { border-color: var(--chip); color: var(--chip); background: color-mix(in srgb, var(--chip) 12%, transparent); }
+    .tx-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px; }
+    .tx-field { display: block; }
+    .tx-field input { width: 100%; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); font-family: inherit; font-size: 15px; color: var(--text); background: var(--surface); }
+    .tx-stepper { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; border-radius: 10px; border: 1px solid var(--border); font-size: 14px; font-weight: 700; }
+    .tx-stepper button { width: 34px; height: 34px; border-radius: 8px; background: var(--bg); font-size: 18px; }
+    .tx-submit { height: 52px; flex-shrink: 0; border-radius: 14px; color: #fff; font-size: 16px; font-weight: 800; }
     #modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; align-items: center; justify-content: center; }
     #modal-overlay.open { display: flex; }
     #modal { background: var(--surface); border-radius: 10px; width: 480px; max-height: 80vh; overflow-y: auto; padding: 24px; }
@@ -300,8 +340,9 @@
       #sidebar { display: none; }
       #tabbar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 64px; flex-shrink: 0; background: var(--surface); border-top: 1px solid var(--border); }
       #toast { bottom: 80px; right: 16px; left: 16px; }
-      body.sheet-open #sheet-backdrop { display: block; position: fixed; inset: 0; z-index: 250; background: rgba(28,34,51,.45); }
-      body.sheet-open #sheet { display: flex; flex-direction: column; gap: 4px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 260; max-height: 85dvh; overflow-y: auto; padding: 8px 16px 24px; background: var(--surface); border-radius: 24px 24px 0 0; }
+      body.sheet-open #sheet { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: auto; max-height: 90dvh; padding: 8px 16px 24px; border-radius: 24px 24px 0 0; }
+      body.sheet-open #sheet .sheet-handle { display: block; }
+      .tx-amount-row input { width: 100%; max-width: 240px; }
       .strip-months { display: flex; overflow-x: auto; scrollbar-width: none; }
       .strip-months::-webkit-scrollbar { display: none; }
       .strip-month { flex: 0 0 56px; }
@@ -396,6 +437,7 @@
     <div class="brand"><span class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span><span class="brand-name">Finansal Pano</span></div>
     <div class="nav-group">
       <button class="nav-item" data-nav="months" onclick="openMonths()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>Aylar</button>
+      <button class="nav-item" data-nav="tx" onclick="openTxSheet()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>İşlemler</button>
       <button class="nav-item" data-nav="search" onclick="openSearch()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Ara</button>
       <button class="nav-item" data-nav="reports" onclick="openAllTimeReport()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Raporlar</button>
       <button class="nav-item" data-nav="packages" onclick="closeSheet();openPackages()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="m12 2 9 5H3z"/></svg>Birikimler</button>
@@ -426,9 +468,9 @@
   </div>
   <nav id="tabbar" aria-label="Ana menü">
     <button class="tab-item" data-nav="months" onclick="openMonths()"><span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>Aylar</button>
+    <button class="tab-item" data-nav="tx" onclick="openTxSheet()"><span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg></span>İşlemler</button>
     <button class="tab-item" data-nav="packages" onclick="closeSheet();openPackages()"><span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="m12 2 9 5H3z"/></svg></span>Birikimler</button>
     <button class="tab-item" data-nav="debts" onclick="openDebts()"><span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg></span>Borçlar</button>
-    <button class="tab-item" data-nav="search" onclick="openSearch()"><span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>Ara</button>
     <button class="tab-item" data-nav="more" onclick="openMoreSheet()"><span class="tab-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>Diğer</button>
   </nav>
   <div id="sheet-backdrop"></div>
@@ -468,6 +510,8 @@
       upload: svgIcon('<path d="M12 3v12"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/>', 20),
       cloudDown: svgIcon('<path d="M12 13v8"/><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="m8 17 4 4 4-4"/>', 20),
       cloudUp: svgIcon('<path d="M12 13v8"/><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="m8 17 4-4 4 4"/>', 20),
+      search: svgIcon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', 20),
+      calendar: svgIcon('<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>', 16),
       chart: svgIcon('<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>', 20),
       settings: svgIcon('<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>', 20),
       pencilLg: svgIcon('<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>', 20),
@@ -660,10 +704,10 @@
         : activeReportView ? 'reports'
         : activeDebtsView ? 'debts'
         : 'months';
-      // on the mobile tab bar Raporlar lives under Diğer
-      const tabCurrent = moreSheetOpen || current === 'reports' ? 'more' : current;
+      // on the mobile tab bar Ara and Raporlar live under Diğer; an open sheet marks its own tab
+      const tabCurrent = sheetTab || (current === 'reports' || current === 'search' ? 'more' : current);
       document.querySelectorAll('#sidebar .nav-item[data-nav], #tabbar .tab-item[data-nav]').forEach(el => {
-        const on = el.dataset.nav === (el.closest('#tabbar') ? tabCurrent : current);
+        const on = el.dataset.nav === (el.closest('#tabbar') ? tabCurrent : (sheetTab === 'tx' ? 'tx' : current));
         el.classList.toggle('active', on);
         if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
       });
@@ -1463,7 +1507,7 @@
     }
 
     // ── Bottom sheet (mobile menus) ────────────────────────────
-    let moreSheetOpen = false; // the "Diğer" tab shows as active while its sheet is open
+    let sheetTab = null; // 'more' | 'tx' while that tab's sheet is open, so the tab shows as active
 
     function openSheet(html, label) {
       const sheet = document.getElementById('sheet');
@@ -1476,8 +1520,8 @@
 
     function closeSheet() {
       if (!document.body.classList.contains('sheet-open')) return;
-      document.body.classList.remove('sheet-open');
-      moreSheetOpen = false;
+      document.body.classList.remove('sheet-open', 'sheet-dialog');
+      sheetTab = null;
       renderSidebar();
     }
 
@@ -1522,6 +1566,7 @@
 
     function openMoreSheet() {
       openSheet(`
+        ${sheetItem(ICON.search, 'Ara', 'openSearch()')}
         ${sheetItem(ICON.chart, 'Raporlar', 'openAllTimeReport()')}
         <div class="sheet-sep"></div>
         <div class="sheet-title">Veri</div>
@@ -1532,8 +1577,184 @@
         ${sheetItem(ICON.trashLg, 'Temizle', 'clearStorage()', ' data-danger')}
         <div class="sheet-sep"></div>
         ${sheetItem(ICON.settings, 'Ayarlar', 'openSettings()')}`, 'Diğer');
-      moreSheetOpen = true;
+      sheetTab = 'more';
       renderSidebar();
+    }
+
+    // ── İşlemler: quick add (+ repeat recent items) ────────────
+    let txKind = 'expense';
+    let txTypeId = null;
+    let txPeriod = 1;
+    let txMonth = null;
+    let txRecentAll = false; // repeat list shows 3 rows until expanded
+
+    function monthLabel(key) {
+      const [y, m] = key.split('-');
+      return `${MONTHS[parseInt(m, 10) - 1]} ${y}`;
+    }
+
+    function openTxSheet() {
+      if (editingState && activeMonth) cancelEdit(editingState.kind, editingState.idx);
+      txMonth = activeMonth || lastMonth || currentMonthKey();
+      txPeriod = 1;
+      txTypeId = null;
+      txRecentAll = false;
+      renderTxSheet();
+      sheetTab = 'tx';
+      renderSidebar();
+    }
+
+    // Latest items from other months that the target month doesn't have yet (same kind + name)
+    function recentTxItems(limit = 10) {
+      const target = state.months[txMonth] || { incomes: [], expenses: [] };
+      const have = new Set([...target.incomes.map(i => 'income|' + normItemName(i.name)), ...target.expenses.map(i => 'expense|' + normItemName(i.name))]);
+      const out = [];
+      for (const key of Object.keys(state.months).filter(k => k !== txMonth).sort().reverse()) {
+        const m = state.months[key];
+        for (const [kind, list] of [['income', m.incomes], ['expense', m.expenses]]) {
+          for (const item of [...list].reverse()) {
+            const id = kind + '|' + normItemName(item.name);
+            if (item._isNew || have.has(id)) continue;
+            have.add(id);
+            out.push({ kind, item, monthKey: key });
+            if (out.length >= limit) return out;
+          }
+        }
+      }
+      return out;
+    }
+
+    function renderTxRecent() {
+      const el = document.getElementById('tx-recent');
+      if (!el) return;
+      const recent = recentTxItems();
+      const shown = txRecentAll ? recent : recent.slice(0, 3);
+      el.hidden = !recent.length;
+      el.innerHTML = recent.length ? `<div class="sheet-title">Son eklenenlerden tekrarla</div>` + shown.map(({ kind, item, monthKey }) => {
+        const type = (kind === 'income' ? state.incomeTypes : state.expenseTypes).find(t => t.id === item.typeId);
+        const color = type ? safeColor(type.color) : '#64748b';
+        return `<div class="tx-recent-row">
+          <span class="tx-dot" style="background:${color}"></span>
+          <span class="tx-recent-main">
+            <span class="tx-recent-name">${escHtml(item.name)}</span>
+            <span class="tx-recent-meta">${kind === 'income' ? 'Gelir' : 'Gider'} · ${escHtml(type ? type.name : '—')} · ${MONTHS[parseInt(monthKey.slice(5), 10) - 1]}</span>
+          </span>
+          <span class="tx-recent-amount" style="color:var(--${kind})">${fmt(item.amount)}</span>
+          <button class="tx-repeat" onclick="repeatTxItem('${monthKey}', '${kind}', '${item.id}')" aria-label="${escHtml(item.name)} kalemini ${monthLabel(txMonth)} ayına ekle">+</button>
+        </div>`;
+      }).join('') + (recent.length > shown.length ? `<button class="tx-more" onclick="txRecentAll = true; renderTxRecent()">Daha fazla göster (${recent.length - shown.length})</button>` : '') : '';
+    }
+
+    function renderTxSheet() {
+      // keep what was typed when the sheet is redrawn (e.g. switching Gelir/Gider)
+      const val = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+      const kept = { amount: val('tx-amount'), name: val('tx-name'), note: val('tx-note') };
+      const types = txKind === 'income' ? state.incomeTypes : state.expenseTypes;
+      if (!types.some(t => t.id === txTypeId)) txTypeId = types[0] ? types[0].id : null;
+      const chips = types.map(t => {
+        const color = safeColor(t.color);
+        return `<button type="button" class="tx-chip${t.id === txTypeId ? ' active' : ''}" data-type="${t.id}" style="--chip:${color}" onclick="setTxType('${t.id}')"><span class="tx-dot" style="background:${color}"></span>${escHtml(t.name)}</button>`;
+      }).join('');
+      const label = txKind === 'income' ? 'Geliri ekle' : 'Gideri ekle';
+      openSheet(`
+        <div class="tx-head">
+          <h2 class="tx-title">Yeni işlem</h2>
+          <label class="tx-month">${ICON.calendar}<span id="tx-month-label">${monthLabel(txMonth)}</span><input type="month" id="tx-month" value="${txMonth}" onchange="setTxMonth(this.value)" aria-label="Ay"></label>
+        </div>
+        <div id="tx-recent" class="tx-recent"></div>
+        <div class="tx-kinds" role="group" aria-label="Tür">
+          <button type="button" class="tx-kind${txKind === 'income' ? ' active' : ''}" style="--kind:var(--income)" onclick="setTxKind('income')">Gelir</button>
+          <button type="button" class="tx-kind${txKind === 'expense' ? ' active' : ''}" style="--kind:var(--expense)" onclick="setTxKind('expense')">Gider</button>
+        </div>
+        <label class="tx-amount-wrap" style="color:var(--${txKind})">
+          <span class="tx-label">Tutar</span>
+          <span class="tx-amount-row">₺<input id="tx-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${escHtml(kept.amount)}"
+            onbeforeinput="onAmountBeforeInput(event)" oninput="onAmountInput(event)" onblur="onAmountBlur(this)" onkeydown="onAmountKeydown(event)"></span>
+        </label>
+        <div>
+          <span class="tx-label">Tip</span>
+          <div class="tx-chips">${chips}</div>
+        </div>
+        <div class="tx-row">
+          <label class="tx-field"><span class="tx-label">Ad</span><input id="tx-name" type="text" value="${escHtml(kept.name)}" placeholder="${escHtml((types.find(t => t.id === txTypeId) || {}).name || 'Ad')}"></label>
+          <div class="tx-field tx-period"><span class="tx-label">Periyot</span>
+            <div class="tx-stepper">
+              <button type="button" onclick="setTxPeriod(-1)" aria-label="Azalt">−</button>
+              <span id="tx-period">${txPeriod} ay</span>
+              <button type="button" onclick="setTxPeriod(1)" aria-label="Artır">+</button>
+            </div>
+          </div>
+        </div>
+        <label class="tx-field"><span class="tx-label">Not (opsiyonel)</span><input id="tx-note" type="text" value="${escHtml(kept.note)}" placeholder="Açıklama ekle"></label>
+        <span class="edit-error" id="tx-error"></span>
+        <button class="tx-submit" style="background:var(--${txKind})" onclick="saveTx()">${label}</button>`, 'Yeni işlem');
+      document.body.classList.add('sheet-dialog');
+      renderTxRecent();
+    }
+
+    function setTxKind(kind) { txKind = kind; txTypeId = null; renderTxSheet(); }
+    function setTxMonth(key) {
+      if (!key) return;
+      txMonth = key;
+      document.getElementById('tx-month-label').textContent = monthLabel(key);
+      renderTxRecent();
+    }
+
+    function setTxType(id) {
+      const types = txKind === 'income' ? state.incomeTypes : state.expenseTypes;
+      const prev = types.find(t => t.id === txTypeId);
+      const next = types.find(t => t.id === id);
+      txTypeId = id;
+      document.querySelectorAll('.tx-chip').forEach(c => c.classList.toggle('active', c.dataset.type === id));
+      const name = document.getElementById('tx-name');
+      // the name follows the type until it is typed by hand
+      if (!name.value.trim() || (prev && name.value.trim() === prev.name)) name.value = next.name;
+      name.placeholder = next.name;
+    }
+
+    function setTxPeriod(delta) {
+      txPeriod = Math.min(60, Math.max(1, txPeriod + delta));
+      document.getElementById('tx-period').textContent = `${txPeriod} ay`;
+    }
+
+    function addItemToMonth(key, kind, item) {
+      ensureMonth(key);
+      const list = state.months[key][kind === 'income' ? 'incomes' : 'expenses'];
+      insertUnpaid(list, item);
+    }
+
+    function afterTxChange(message) {
+      saveState();
+      renderSidebar();
+      renderContent();
+      showToast(message, 'success');
+    }
+
+    function repeatTxItem(monthKey, kind, id) {
+      const src = state.months[monthKey][kind === 'income' ? 'incomes' : 'expenses'].find(i => i.id === id);
+      if (!src) return;
+      addItemToMonth(txMonth, kind, { id: uuid(), name: src.name, amount: src.amount, typeId: src.typeId, note: src.note || '' });
+      afterTxChange(`${src.name} · ${monthLabel(txMonth)} ayına eklendi`);
+      renderTxRecent();
+    }
+
+    function saveTx() {
+      const err = document.getElementById('tx-error');
+      const types = txKind === 'income' ? state.incomeTypes : state.expenseTypes;
+      const type = types.find(t => t.id === txTypeId);
+      const name = document.getElementById('tx-name').value.trim() || (type ? type.name : '');
+      const amount = parseAmountInput(document.getElementById('tx-amount').value);
+      const note = document.getElementById('tx-note').value.trim();
+      if (!name) { err.textContent = 'Ad boş bırakılamaz.'; return; }
+      if (isNaN(amount) || amount < 0) { err.textContent = 'Geçerli bir tutar girin (≥ 0).'; return; }
+      const [y, m] = txMonth.split('-').map(Number);
+      for (let i = 0; i < txPeriod; i++) {
+        const d = new Date(y, m - 1 + i, 1);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        addItemToMonth(key, txKind, { id: uuid(), name, amount, typeId: txTypeId, note });
+      }
+      closeSheet();
+      afterTxChange(`${txKind === 'income' ? 'Gelir' : 'Gider'} eklendi · ${monthLabel(txMonth)}${txPeriod > 1 ? ` (+${txPeriod - 1} ay)` : ''}`);
     }
 
     const SETTINGS_KEY = 'financial-board-settings';
