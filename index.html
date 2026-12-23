@@ -346,6 +346,107 @@
     .report-tooltip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.1); padding: 8px 10px; font-size: 12px; display: none; white-space: nowrap; z-index: 10; }
 
     /* ── Mobile (≤ 640px) ──────────────────────────────────────── */
+    /* Year budget plans */
+    .budget-page { display: flex; flex-direction: column; gap: 20px; }
+    .budget-muted { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+    .budget-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; min-width: 0; }
+    .budget-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .budget-primary { min-height: 44px; padding: 0 18px; border-radius: 12px; background: var(--brand); color: var(--on-brand); font-size: 14px; font-weight: 700; }
+    .budget-back { align-self: flex-start; min-height: 32px; margin-bottom: -12px; font-size: 14px; font-weight: 700; color: var(--brand); }
+    .budget-remove { flex-shrink: 0; width: 32px; height: 36px; border-radius: 8px; color: var(--text-muted); font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+    .budget-remove:hover { background: var(--expense-soft); color: var(--expense); }
+    .budget-input, .budget-select { width: 100%; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600; }
+    .budget-input { text-align: right; font-variant-numeric: tabular-nums; }
+    .budget-input.own { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+    .budget-input.budget-name { text-align: left; }
+    .budget-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+    /* list */
+    .budget-plan { overflow: hidden; }
+    .budget-plan-row { display: flex; align-items: center; padding-right: 12px; }
+    .budget-plan-open { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 20px; text-align: left; }
+    .budget-plan-open:hover { background: var(--bg); }
+    .budget-plan-open:focus-visible { outline-offset: -3px; }
+    .budget-plan-year { flex: 1 1 200px; }
+    .budget-plan-year .budget-muted { display: block; }
+    .budget-year { display: flex; align-items: center; gap: 10px; font-size: 28px; line-height: 36px; font-weight: 800; }
+    .budget-tag { padding: 2px 10px; border-radius: 10px; background: var(--soft); color: var(--brand); font-size: 13px; line-height: 20px; font-weight: 700; }
+    .budget-fig { flex: 1 1 110px; font-size: 13px; color: var(--text-muted); }
+    .budget-fig strong { display: block; font-size: 16px; line-height: 26px; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .budget-fig.main strong { font-size: 20px; color: var(--brand); }
+    .budget-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 20px; background: var(--expense-soft); color: var(--expense); font-size: 14px; font-weight: 700; }
+    .budget-confirm span { flex: 1 1 160px; }
+    .budget-confirm button { min-height: 40px; }
+    .budget-empty { padding: 40px 20px; text-align: center; font-size: 14px; color: var(--text-muted); }
+    /* new plan */
+    .budget-new { max-width: 760px; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+    .budget-new-year { max-width: 200px; }
+    .budget-new .budget-input, .budget-new .budget-select, #sheet .budget-select { height: 44px; font-size: 16px; border-radius: 10px; }
+    .budget-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .budget-choices.stack { grid-template-columns: 1fr; gap: 8px; }
+    .budget-choice { min-height: 60px; padding: 8px 14px; border-radius: 14px; border: 2px solid var(--border); text-align: left; }
+    .budget-choice strong { display: block; font-size: 15px; font-weight: 700; }
+    .budget-choice span { font-size: 13px; color: var(--text-muted); }
+    .budget-choice.active, .budget-chip.active { border-color: var(--brand); background: var(--soft); }
+    .budget-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 20px; }
+    .budget-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .budget-chip { flex-shrink: 0; height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-muted); font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .budget-chip.active { color: var(--brand); }
+    .budget-chip.add { width: 44px; padding: 0; border-style: dashed; color: var(--brand); font-size: 20px; }
+    .budget-chips.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .budget-chips.scroll::-webkit-scrollbar { display: none; }
+    .budget-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .budget-tags span { padding: 6px 10px; border-radius: 8px; background: var(--bg); color: var(--text); }
+    .budget-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .budget-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; font-weight: 600; }
+    .budget-check input { width: 18px; height: 18px; accent-color: var(--brand); }
+    /* plan */
+    .budget-hero { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 40px; padding: 20px 24px; border-radius: 20px; background: var(--brand); color: var(--on-brand); font-size: 13px; font-weight: 600; }
+    .budget-hero-base { flex: 0 1 200px; display: flex; flex-direction: column; gap: 6px; }
+    .budget-hero-base .budget-input { height: 48px; border: 0; font-size: 20px; font-weight: 800; }
+    .budget-hero-main { flex: 1 1 220px; }
+    .budget-hero .big, .budget-hero .mid { display: block; font-weight: 800; white-space: nowrap; }
+    .budget-hero .big { font-size: 36px; line-height: 44px; }
+    .budget-hero .mid { font-size: 20px; line-height: 32px; }
+    .budget-table-wrap { overflow-x: auto; }
+    .budget-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; font-weight: 600; }
+    .budget-table th, .budget-table td { padding: 6px 10px; height: 44px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .budget-table th:first-child { position: sticky; left: 0; z-index: 1; min-width: 236px; padding-left: 16px; text-align: left; font-weight: 600; background: var(--surface); border-right: 1px solid var(--border); }
+    .budget-table th:nth-child(2) { min-width: 124px; }
+    .budget-table thead th { min-width: 136px; padding-top: 12px; padding-bottom: 12px; font-size: 13px; color: var(--text-muted); border-bottom-color: var(--border-strong); }
+    .budget-table .sel { background: #eef0fb; }
+    .budget-table .group th, .budget-table .group td { background: var(--bg); color: var(--text-muted); font-size: 13px; font-weight: 700; }
+    .budget-table .total th, .budget-table .total td { font-weight: 800; }
+    .budget-table .total td { color: var(--brand); }
+    .budget-table .grand th, .budget-table .grand td { background: var(--soft); font-size: 16px; border-bottom: 0; }
+    .budget-table .muted td, .budget-table .soft { color: var(--text-muted); }
+    .budget-table .pos { color: var(--income); }
+    .budget-table .neg { color: var(--expense); }
+    .budget-table .budget-name { flex: 1; margin-left: -10px; border-color: transparent; background: transparent; }
+    .budget-table .budget-name:hover, .budget-table .budget-name:focus { border-color: var(--border-strong); background: var(--surface); }
+    .budget-row-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .budget-add { height: 32px; padding: 0 10px; border-radius: 8px; border: 1px dashed var(--border-strong); background: var(--surface); color: var(--brand); font-size: 12px; font-weight: 700; }
+    .budget-pick { width: 100%; height: 28px; margin-top: 6px; border-radius: 8px; background: var(--bg); color: var(--text-muted); font-size: 12px; font-weight: 700; }
+    .budget-pick.active { background: var(--brand); color: var(--on-brand); }
+    .budget-link { max-width: 124px; min-height: 32px; font-size: 13px; font-weight: 600; line-height: 16px; color: var(--brand); text-align: right; text-decoration: underline; white-space: normal; }
+    .budget-points { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 16px 20px; }
+    .budget-points-text { flex: 1 1 200px; }
+    .budget-points h2, .budget-form h2 { font-size: 15px; font-weight: 800; }
+    .budget-point { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .budget-point .budget-input { width: 64px; }
+    /* plan on mobile */
+    .budget-form { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .budget-form-head { display: flex; align-items: center; justify-content: space-between; margin: -6px 0; }
+    .budget-form-head button { min-height: 44px; padding: 0 4px; font-size: 14px; font-weight: 700; color: var(--brand); }
+    .budget-form-row { display: flex; align-items: center; gap: 8px; margin-right: -6px; }
+    .budget-form-row .budget-name { flex: 1 1 0; }
+    .budget-form-row .budget-input:not(.budget-name) { flex: 0 0 112px; width: 112px; }
+    .budget-bonus { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; font-size: 14px; }
+    .budget-bonus strong, .budget-bonus .budget-muted { display: block; }
+    .budget-bonus .amount { font-weight: 700; white-space: nowrap; }
+    .budget-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .budget-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 700; }
+    .budget-line .budget-input { flex: 0 0 140px; width: 140px; }
+    .budget-delete-scenario { align-self: flex-start; min-height: 36px; font-size: 13px; font-weight: 700; color: var(--expense); }
     @media (max-width: 640px) {
       :root { --pad-y: 16px; --pad-x: 16px; }
       body { flex-direction: column; }
@@ -437,6 +538,23 @@
       .debt-back { display: inline-flex; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--brand); padding: 6px 0; }
       .debt-stat { padding: 10px; }
       .debt-stat strong { font-size: 14px; }
+      .budget-page { gap: 12px; }
+      .budget-back { margin-bottom: -6px; }
+      .budget-new { padding: 16px; }
+      .budget-page .budget-input { height: 44px; font-size: 16px; }
+      .budget-actions button { flex: 1 1 100%; min-height: 48px; }
+      .budget-hero { gap: 6px 20px; padding: 16px; }
+      .budget-hero > div { flex: 1 1 auto; }
+      .budget-hero .budget-hero-main { flex: 1 1 100%; }
+      .budget-hero .mid { font-size: 16px; line-height: 22px; }
+      .budget-plan-row { align-items: flex-start; padding-right: 6px; }
+      .budget-plan-row > .budget-remove { width: 44px; height: 44px; margin-top: 8px; }
+      .budget-plan-open { padding: 14px 0 14px 16px; }
+      .budget-plan-year { flex-basis: 100%; }
+      .budget-fig { flex: 0 1 auto; }
+      .budget-fig.main { order: -1; flex-basis: 100%; }
+      .budget-plan-year { order: -2; }
+      .budget-fig.main strong { font-size: 24px; line-height: 32px; }
     }
     @media (max-width: 400px) {
       .debt-stats { grid-template-columns: 1fr; gap: 8px; }
@@ -454,6 +572,7 @@
       <button class="nav-item" data-nav="search" onclick="openSearch()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Ara</button>
       <button class="nav-item" data-nav="reports" onclick="openAllTimeReport()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Raporlar</button>
       <button class="nav-item" data-nav="packages" onclick="closeSheet();openPackages()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="m12 2 9 5H3z"/></svg>Birikimler</button>
+      <button class="nav-item" data-nav="budget" onclick="openBudget()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg>Bütçe planı</button>
       <button class="nav-item" data-nav="debts" onclick="openDebts()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg>Borçlar</button>
     </div>
     <div class="nav-sep"></div>
@@ -526,6 +645,7 @@
       search: svgIcon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', 20),
       calendar: svgIcon('<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>', 16),
       chart: svgIcon('<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>', 20),
+      budget: svgIcon('<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/>', 20),
       settings: svgIcon('<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>', 20),
       pencilLg: svgIcon('<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>', 20),
       up: svgIcon('<path d="m18 15-6-6-6 6"/>', 20),
@@ -562,6 +682,7 @@
     let activeReportView = null; // null | 'all-time' — when set, show reports page
     let activeSearchView = false; // when true, show item search page
     let activeDebtsView = false; // when true, show debts page
+    let activeBudgetView = false; // when true, show year budget plans
     let searchQuery = '';
     let searchKind = 'all'; // 'all' | 'income' | 'expense'
     let searchSelectedKey = null; // item group key: `${kind}|${normalized name}`
@@ -600,6 +721,7 @@
         savingsPackages: [],
         debts: [],
         assets: [],
+        budgetPlans: [],
       };
     }
 
@@ -665,6 +787,26 @@
         asset('Gram altın', 'GRAM', 42, 'Hesapta', -30),
         asset('Çeyrek altın', 'CEYREK', 6, 'Kasada', -60),
       ];
+      // this year's 25% raise is next year's current salary
+      const year = now.getFullYear();
+      const budget = (y, base, benefits, raises, selected, amounts, extra = []) => {
+        const scenarios = raises.map(([raise, score]) => ({ id: uuid(), raise, score, rate: null }));
+        const bonus = n => ({ id: uuid(), name: `Prim ${y}-${n}`, kind: 'bonus', on: 'new', counted: true });
+        return {
+          id: uuid(), year: y, base, benefits, scenarios, selectedId: scenarios[selected].id, ratePoints: defaultRatePoints(),
+          items: [
+            { id: uuid(), name: 'Yemek ücreti', kind: 'monthly', amount: amounts[0] },
+            { id: uuid(), name: 'Evden çalışma desteği', kind: 'monthly', amount: amounts[1] },
+            ...extra, bonus(1), bonus(2),
+            { id: uuid(), name: 'Loyalty', kind: 'yearly', amount: amounts[2] },
+          ],
+        };
+      };
+      s.budgetPlans = [
+        budget(year, 68000, 4000, [[20, 4], [25, 4], [30, 4.5]], 1, [4000, 1000, 30000]),
+        budget(year + 1, 85000, 5000, [[15, 3.5], [20, 4], [25, 4.5], [30, 5]], 1, [8000, 2000, 40000],
+          [{ id: uuid(), name: `Prim ${year}`, kind: 'bonus', on: 'old', counted: false }]),
+      ];
       return s;
     }
 
@@ -695,6 +837,7 @@
       if (!state.savingsPackages) state.savingsPackages = [];
       if (!state.debts) state.debts = [];
       if (!state.assets) state.assets = [];
+      if (!state.budgetPlans) state.budgetPlans = [];
     }
 
     function ensureMonth(key) {
@@ -726,9 +869,10 @@
         : activeSearchView ? 'search'
         : activeReportView ? 'reports'
         : activeDebtsView ? 'debts'
+        : activeBudgetView ? 'budget'
         : 'months';
-      // on the mobile tab bar Ara and Raporlar live under Diğer; an open sheet marks its own tab
-      const tabCurrent = sheetTab || (current === 'reports' || current === 'search' ? 'more' : current);
+      // on the mobile tab bar Ara, Raporlar and Bütçe planı live under Diğer; an open sheet marks its own tab
+      const tabCurrent = sheetTab || (['reports', 'search', 'budget'].includes(current) ? 'more' : current);
       document.querySelectorAll('#sidebar .nav-item[data-nav], #tabbar .tab-item[data-nav]').forEach(el => {
         const on = el.dataset.nav === (el.closest('#tabbar') ? tabCurrent : (sheetTab === 'tx' ? 'tx' : current));
         el.classList.toggle('active', on);
@@ -756,6 +900,7 @@
       activeReportView = null;
       activeSearchView = false;
       activeDebtsView = false;
+      activeBudgetView = false;
       ensureMonth(key);
       renderSidebar();
       renderContent();
@@ -770,6 +915,7 @@
       activeReportView = null;
       activeSearchView = false;
       activeDebtsView = false;
+      activeBudgetView = false;
       renderSidebar();
       renderContent();
     }
@@ -817,6 +963,7 @@
       if (activePackagesView) { renderPackagesPage(); return; }
       if (activeSearchView) { renderSearchPage(); return; }
       if (activeDebtsView) { renderDebtsPage(); return; }
+      if (activeBudgetView) { renderBudgetPage(); return; }
       if (activeReportView) { renderAllTimeReport(); return; }
       if (activeYearView) { renderYearView(activeYearView); return; }
       if (!activeMonth) { content.innerHTML = ''; return; }
@@ -1508,6 +1655,8 @@
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => { if (activeReportView) renderContent(); }, 150);
       });
+      // the plan is a table on wide screens and a form on phones
+      budgetNarrow.addEventListener('change', () => { if (activeBudgetView) renderBudgetPage(); });
 
       try {
         initState();
@@ -1591,6 +1740,7 @@
       openSheet(`
         ${sheetItem(ICON.search, 'Ara', 'openSearch()')}
         ${sheetItem(ICON.chart, 'Raporlar', 'openAllTimeReport()')}
+        ${sheetItem(ICON.budget, 'Bütçe planı', 'openBudget()')}
         <div class="sheet-sep"></div>
         <div class="sheet-title">Veri</div>
         ${sheetItem(ICON.download, 'Dışa aktar', 'exportData()')}
@@ -1841,11 +1991,510 @@
       }
     }
 
+    /* ── Year budget plans ──────────────────────────────────── */
+    const BUDGET_KINDS = [
+      { kind: 'monthly', label: 'Her ay', hint: 'Maaş ödemesine eklenir' },
+      { kind: 'yearly', label: 'Yılda bir', hint: 'On iki aya yayılıp ortalamaya girer' },
+      { kind: 'bonus', label: 'Prim', hint: 'Maaş × prim oranı ile hesaplanır' },
+    ];
+    const budgetNarrow = window.matchMedia('(max-width: 640px)');
+    let budgetScreen = 'list'; // 'list' | 'new' | 'detail'
+    let budgetPlanId = null;
+    let budgetDeleteId = null; // plan waiting for its delete to be confirmed
+    let budgetNew = null; // new plan form: { year, mode, from, scenarioId, base, benefits }; null amounts follow the source plan
+    let budgetItemDraft = null; // item sheet: { id, kind, on, counted }
+
+    // Bonus rate (%) for a score: straight line between the table's points, flat beyond its ends
+    function budgetRate(points, score) {
+      const p = [...points].sort((a, b) => a.score - b.score);
+      if (!p.length) return 0;
+      if (score <= p[0].score) return p[0].rate;
+      for (let i = 1; i < p.length; i++) {
+        if (score <= p[i].score) return p[i - 1].rate + (p[i].rate - p[i - 1].rate) * (score - p[i - 1].score) / (p[i].score - p[i - 1].score);
+      }
+      return p[p.length - 1].rate;
+    }
+
+    function budgetItemAmount(plan, sc, item) {
+      if (item.kind === 'bonus') return (item.on === 'old' ? plan.base : plan.base * (1 + sc.raise / 100)) * budgetScenarioRate(plan, sc) / 100;
+      const own = item.per && item.per[sc.id];
+      return own != null ? own : item.amount;
+    }
+
+    const budgetScenarioRate = (plan, sc) => (sc.rate != null ? sc.rate : budgetRate(plan.ratePoints, sc.score));
+
+    function budgetCalc(plan, sc) {
+      const salary = plan.base * (1 + sc.raise / 100);
+      const sum = kind => plan.items.filter(i => i.kind === kind && i.counted !== false).reduce((s, i) => s + budgetItemAmount(plan, sc, i), 0);
+      const monthly = sum('monthly');
+      const pay = salary + monthly;
+      const extra = monthly * 12 + sum('yearly') + sum('bonus');
+      return { salary, monthly, pay, diff: pay - plan.base - plan.benefits, extra, average: extra / 12, total: salary + extra / 12 };
+    }
+
+    const budgetPlan = () => state.budgetPlans.find(p => p.id === budgetPlanId);
+    const budgetPlans = () => [...state.budgetPlans].sort((a, b) => b.year - a.year);
+    const budgetScenarios = plan => [...plan.scenarios].sort((a, b) => a.raise - b.raise);
+    const budgetSelected = plan => plan.scenarios.find(s => s.id === plan.selectedId) || plan.scenarios[0];
+    const defaultRatePoints = () => [[3.5, 50], [4, 75], [4.5, 100]].map(([score, rate]) => ({ id: uuid(), score, rate }));
+    // "Prim 2027-1" → "Prim 2028-1"
+    const shiftYears = (name, delta) => name.replace(/\b20\d\d\b/g, y => String(Number(y) + delta));
+    const fmtNum = n => Number(n || 0).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+    // Plans are estimates, so results are shown in whole liras
+    function fmtLira(n, signed = false) {
+      const r = Math.round(n);
+      return (r < 0 ? '−' : signed && r > 0 ? '+' : '') + '₺' + Math.abs(r).toLocaleString('tr-TR');
+    }
+
+    function openBudget() {
+      closeSheet();
+      if (editingState && activeMonth) cancelEdit(editingState.kind, editingState.idx);
+      activeBudgetView = true;
+      activeMonth = null;
+      activeYearView = null;
+      activePackagesView = false;
+      activeReportView = null;
+      activeSearchView = false;
+      activeDebtsView = false;
+      budgetGo('list');
+      renderSidebar();
+    }
+
+    function budgetGo(screen, planId = null) {
+      budgetScreen = screen;
+      budgetPlanId = planId;
+      budgetDeleteId = null;
+      renderBudgetPage();
+      document.getElementById('content').scrollTop = 0;
+    }
+
+    function budgetPageHtml() {
+      if (budgetScreen === 'new') return budgetNewHtml();
+      const plan = budgetScreen === 'detail' && budgetPlan();
+      if (!plan) return budgetListHtml();
+      return budgetNarrow.matches ? budgetFormHtml(plan) : budgetTableHtml(plan);
+    }
+
+    // Full redraw; keeps the focused field and the table's sideways scroll
+    function renderBudgetPage() {
+      const content = document.getElementById('content');
+      const active = content.contains(document.activeElement) ? document.activeElement : null;
+      const key = active && active.dataset.k;
+      const caret = active && active.tagName === 'INPUT' ? active.selectionEnd : null;
+      const scroll = content.querySelector('.budget-table-wrap')?.scrollLeft || 0;
+      const top = content.scrollTop;
+      content.innerHTML = `<div class="budget-page">${budgetPageHtml()}</div>`;
+      const wrap = content.querySelector('.budget-table-wrap');
+      if (wrap) wrap.scrollLeft = scroll;
+      content.scrollTop = top;
+      const again = key && [...content.querySelectorAll('[data-k]')].find(el => el.dataset.k === key);
+      if (again) {
+        again.focus({ preventScroll: true });
+        if (caret != null) again.setSelectionRange(caret, caret);
+      }
+    }
+
+    // While typing: copy the recalculated values into the page without touching the focused field
+    function patchBudgetPage() {
+      const fresh = document.createElement('template');
+      fresh.innerHTML = budgetPageHtml();
+      const byKey = new Map([...fresh.content.querySelectorAll('[data-k]')].map(el => [el.dataset.k, el]));
+      document.querySelectorAll('#content [data-k]').forEach(el => {
+        const next = byKey.get(el.dataset.k);
+        if (!next) return;
+        el.className = next.className;
+        if (el.tagName !== 'INPUT') el.textContent = next.textContent;
+        else if (el !== document.activeElement) el.value = next.getAttribute('value') || '';
+      });
+    }
+
+    // data-f says what the field edits: "plan::base", "sc:<id>:raise", "point:<id>:rate", "item:<id>:per:<scenario id>", "new::base"
+    function budgetField(path, value, label, cls = '') {
+      return `<input class="budget-input${cls}" data-k="${path}" data-f="${path}" type="text" inputmode="decimal" autocomplete="off" aria-label="${escHtml(label)}" value="${fmtNum(value)}"
+        onbeforeinput="onAmountBeforeInput(event);budgetInput(this)" oninput="onAmountInput(event);budgetInput(this)" onkeydown="onAmountKeydown(event)" onblur="budgetBlur(this)">`;
+    }
+
+    function budgetNameField(item) {
+      const path = `item:${item.id}:name`;
+      return `<input class="budget-input budget-name" data-k="${path}" data-f="${path}" type="text" autocomplete="off" aria-label="Kalem adı" value="${escHtml(item.name)}" oninput="budgetInput(this)" onblur="budgetBlur(this)">`;
+    }
+
+    const budgetOut = (key, text, cls = '') => `<span data-k="${key}" class="${cls}">${escHtml(text)}</span>`;
+    const budgetRemoveBtn = (action, label) => `<button class="budget-remove" data-k="${action}" onclick="${action}" aria-label="${escHtml(label)}" title="${escHtml(label)}">✕</button>`;
+
+    function budgetInput(el) {
+      const [scope, id, field, scId] = el.dataset.f.split(':');
+      const n = parseAmountInput(el.value);
+      const num = isNaN(n) ? 0 : n;
+      if (scope === 'new') {
+        budgetNew[field] = num;
+        return;
+      }
+      const plan = budgetPlan();
+      if (!plan) return;
+      if (scope === 'plan') plan[field] = num;
+      if (scope === 'point') plan.ratePoints.find(p => p.id === id)[field] = num;
+      if (scope === 'sc') {
+        const sc = plan.scenarios.find(s => s.id === id);
+        if (field === 'rate') {
+          // empty, or the same as the table's result: follow the score again
+          sc.rate = isNaN(n) || n === roundMoney(budgetRate(plan.ratePoints, sc.score)) ? null : n;
+        } else {
+          sc[field] = num;
+          if (field === 'score') sc.rate = null;
+        }
+      }
+      if (scope === 'item') {
+        const item = plan.items.find(i => i.id === id);
+        const own = item.per && item.per[scId] != null;
+        if (field === 'name') item.name = el.value;
+        else if (field === 'amount' || (field === 'shown' && !own)) item.amount = num;
+        else {
+          item.per = item.per || {};
+          if (isNaN(n) || n === item.amount) delete item.per[scId]; else item.per[scId] = n;
+        }
+      }
+      saveState();
+      patchBudgetPage();
+    }
+
+    function budgetBlur(el) {
+      const [scope, id, field] = el.dataset.f.split(':');
+      const plan = budgetPlan();
+      if (field === 'name' && plan && !el.value.trim()) {
+        const item = plan.items.find(i => i.id === id);
+        if (item) { item.name = 'Adsız kalem'; saveState(); }
+      }
+      patchBudgetPage();
+      if (scope !== 'sc' || field !== 'raise' || !plan) return;
+      // columns follow the raise; wait a moment so a click that caused the blur still lands
+      const shown = [...document.querySelectorAll('#content [data-sc]')].map(x => x.dataset.sc).join();
+      if (shown !== budgetScenarios(plan).map(s => s.id).join()) {
+        setTimeout(() => { if (activeBudgetView && budgetScreen === 'detail') renderBudgetPage(); }, 250);
+      }
+    }
+
+    // ── List ──
+    function budgetListHtml() {
+      const thisYear = new Date().getFullYear();
+      const rows = budgetPlans().map(p => {
+        const sc = budgetSelected(p);
+        const r = budgetCalc(p, sc);
+        const tag = p.year === thisYear ? 'Bu yıl' : p.year === thisYear + 1 ? 'Gelecek yıl' : '';
+        const fig = (label, value, cls = '') => `<span class="budget-fig${cls}">${label}<strong>${value}</strong></span>`;
+        return `<section class="budget-card budget-plan">
+          <div class="budget-plan-row">
+            <button class="budget-plan-open" onclick="budgetGo('detail','${p.id}')">
+              <span class="budget-plan-year"><span class="budget-year">${p.year}${tag ? `<span class="budget-tag">${tag}</span>` : ''}</span><span class="budget-muted">${p.scenarios.length} senaryo, ${p.items.length} kalem</span></span>
+              ${fig('Baz maaş', fmtLira(p.base))}${fig('Seçili zam', '%' + fmtNum(sc.raise))}${fig('Her ay yatan', fmtLira(r.pay))}${fig('Aylık ortalama', fmtLira(r.total), ' main')}
+            </button>
+            ${budgetDeleteId === p.id ? '' : `<button class="budget-remove" onclick="askDeleteBudget('${p.id}')" aria-label="${p.year} planını sil" title="Planı sil">${ICON.trash}</button>`}
+          </div>
+          ${budgetDeleteId === p.id ? `<div class="budget-confirm"><span>${p.year} planı silinsin mi?</span><button class="btn-cancel" onclick="askDeleteBudget(null)">Vazgeç</button><button class="btn-danger" onclick="deleteBudget('${p.id}')">Sil</button></div>` : ''}
+        </section>`;
+      }).join('');
+      return `<div class="budget-head">
+          <div><h1 class="page-title">Bütçe planları</h1><p class="budget-muted">Her yıl için bir plan. Açıp senaryolarını düzenleyebilirsin.</p></div>
+          <button class="budget-primary" onclick="newBudget()">+ Yeni yıl planı</button>
+        </div>
+        ${rows || '<section class="budget-card budget-empty">Henüz plan yok. İlk yıl planını ekleyerek başla.</section>'}`;
+    }
+
+    function askDeleteBudget(id) { budgetDeleteId = id; renderBudgetPage(); }
+
+    function deleteBudget(id) {
+      state.budgetPlans = state.budgetPlans.filter(p => p.id !== id);
+      budgetDeleteId = null;
+      saveState();
+      renderBudgetPage();
+    }
+
+    // ── New plan ──
+    function newBudget() {
+      const last = budgetPlans()[0];
+      budgetNew = {
+        year: last ? last.year + 1 : new Date().getFullYear() + 1,
+        mode: last ? 'copy' : 'blank',
+        from: last ? last.id : null,
+        scenarioId: last ? budgetSelected(last).id : null,
+        base: null, benefits: null,
+      };
+      budgetGo('new');
+    }
+
+    function setBudgetNew(patch) { Object.assign(budgetNew, patch); renderBudgetPage(); }
+    function setBudgetNewSource(id) { setBudgetNew({ from: id, scenarioId: budgetSelected(state.budgetPlans.find(p => p.id === id)).id, base: null, benefits: null }); }
+
+    // The raise that came true turns into the new year's current salary and benefits
+    function budgetNewStart() {
+      const from = budgetNew.mode === 'copy' ? state.budgetPlans.find(p => p.id === budgetNew.from) : null;
+      const sc = from && (from.scenarios.find(s => s.id === budgetNew.scenarioId) || budgetSelected(from));
+      const r = from && budgetCalc(from, sc);
+      return {
+        from, sc,
+        base: budgetNew.base != null ? budgetNew.base : r ? roundMoney(r.salary) : 0,
+        benefits: budgetNew.benefits != null ? budgetNew.benefits : r ? roundMoney(r.monthly) : 0,
+      };
+    }
+
+    function budgetNewHtml() {
+      const { from, sc, base, benefits } = budgetNewStart();
+      const used = state.budgetPlans.map(p => p.year);
+      const top = used.length ? Math.max(...used) : new Date().getFullYear();
+      const years = [];
+      for (let y = top - 3; y <= top + 5; y++) if (!used.includes(y)) years.push(y);
+      const choice = (on, action, title, hint) => `<button type="button" class="budget-choice${on ? ' active' : ''}" aria-pressed="${on}" onclick="${action}"><strong>${title}</strong><span>${hint}</span></button>`;
+      return `<button class="budget-back" onclick="budgetGo('list')">‹ Bütçe planları</button>
+        <h1 class="page-title">Yeni yıl planı</h1>
+        <section class="budget-card budget-new">
+          <label class="budget-label budget-new-year">Yıl<select class="budget-select" onchange="setBudgetNew({ year: Number(this.value) })">${years.map(y => `<option value="${y}"${y === budgetNew.year ? ' selected' : ''}>${y}</option>`).join('')}</select></label>
+          ${used.length ? `<div class="budget-choices" role="group" aria-label="Nereden başlansın">
+            ${choice(budgetNew.mode === 'copy', "setBudgetNew({ mode: 'copy', base: null, benefits: null })", 'Önceki plandan devam et', 'Kalemler, senaryolar ve puan tablosu kopyalanır')}
+            ${choice(budgetNew.mode === 'blank', "setBudgetNew({ mode: 'blank', base: null, benefits: null })", 'Boş plan', 'Her şeyi sıfırdan gir')}
+          </div>` : ''}
+          ${from ? `<div class="budget-cols">
+            <label class="budget-label">Kaynak plan<select class="budget-select" onchange="setBudgetNewSource(this.value)">${budgetPlans().map(p => `<option value="${p.id}"${p.id === from.id ? ' selected' : ''}>${p.year} planı</option>`).join('')}</select></label>
+            <div class="budget-label">${from.year} için hangi zam gerçekleşti?<div class="budget-chips" role="group" aria-label="Gerçekleşen zam">${budgetScenarios(from).map(s => `<button type="button" class="budget-chip${s.id === sc.id ? ' active' : ''}" aria-pressed="${s.id === sc.id}" onclick="setBudgetNew({ scenarioId: '${s.id}', base: null, benefits: null })">%${fmtNum(s.raise)}</button>`).join('')}</div></div>
+          </div>` : ''}
+          <div class="budget-cols">
+            <label class="budget-label">Yılbaşındaki baz maaş${budgetField('new::base', base, 'Yılbaşındaki baz maaş')}</label>
+            <label class="budget-label">Mevcut yan haklar toplamı${budgetField('new::benefits', benefits, 'Mevcut yan haklar toplamı')}</label>
+          </div>
+          ${from && from.items.length ? `<div class="budget-label">Kopyalanacak kalemler<div class="budget-tags">${from.items.map(i => `<span>${escHtml(shiftYears(i.name, budgetNew.year - from.year))}</span>`).join('')}</div></div>` : ''}
+          <div class="budget-actions"><button class="budget-primary" onclick="createBudget()">${budgetNew.year} planını oluştur</button><button class="btn-cancel" onclick="budgetGo('list')">Vazgeç</button></div>
+        </section>`;
+    }
+
+    function createBudget() {
+      const { from, base, benefits } = budgetNewStart();
+      const year = budgetNew.year;
+      if (state.budgetPlans.some(p => p.year === year)) { showToast(`${year} için zaten bir plan var`, 'error'); return; }
+      const copy = from && JSON.parse(JSON.stringify(from)); // no shared objects with the source plan
+      const scenarios = copy ? copy.scenarios.map(s => ({ ...s, rate: null })) : [{ id: uuid(), raise: 20, score: 4, rate: null }];
+      const plan = {
+        id: uuid(), year, base, benefits, scenarios,
+        selectedId: copy ? budgetSelected(copy).id : scenarios[0].id,
+        ratePoints: copy ? copy.ratePoints : defaultRatePoints(),
+        items: copy ? copy.items.map(i => ({ ...i, id: uuid(), name: shiftYears(i.name, year - from.year) })) : [],
+      };
+      state.budgetPlans.push(plan);
+      saveState();
+      budgetGo('detail', plan.id);
+      showToast(`${year} planı oluşturuldu`, 'success');
+    }
+
+    // ── Plan: shared parts ──
+    function budgetDetailHead(plan) {
+      return `<button class="budget-back" onclick="budgetGo('list')">‹ Bütçe planları</button>
+        <div class="budget-head">
+          <div><h1 class="page-title">${plan.year} bütçe planı</h1><p class="budget-muted">Beyaz kutuların hepsi değiştirilebilir. Değişiklikler kendiliğinden kaydedilir.</p></div>
+          ${budgetNarrow.matches ? '' : '<button class="budget-primary" onclick="addBudgetScenario()">+ Zam senaryosu</button>'}
+        </div>`;
+    }
+
+    function budgetPointsHtml(plan) {
+      return `<section class="budget-card budget-points">
+        <div class="budget-points-text"><h2>Puan kaç olursa prim kaç?</h2><p class="budget-muted">Aradaki puanlar orantılı hesaplanır.</p></div>
+        ${plan.ratePoints.map(p => `<div class="budget-point">${budgetField(`point:${p.id}:score`, p.score, 'Puan')}<span>puan → %</span>${budgetField(`point:${p.id}:rate`, p.rate, 'Prim oranı')}${plan.ratePoints.length > 1 ? budgetRemoveBtn(`deleteBudgetPoint('${p.id}')`, 'Puan satırını sil') : ''}</div>`).join('')}
+        <button class="btn-add" onclick="addBudgetPoint()">+ Puan</button>
+      </section>`;
+    }
+
+    const budgetBonusNote = item => (item.on === 'old' ? 'eski maaş' : 'yeni maaş') + (item.counted === false ? ', toplam dışı' : '');
+
+    // ── Plan: desktop table, one column per raise ──
+    function budgetTableHtml(plan) {
+      const scs = budgetScenarios(plan);
+      const sel = budgetSelected(plan);
+      const calc = new Map(scs.map(s => [s.id, budgetCalc(plan, s)]));
+      const r = calc.get(sel.id);
+      const cells = fn => scs.map(s => `<td class="${s.id === sel.id ? 'sel' : ''}">${fn(s, calc.get(s.id))}</td>`).join('');
+      const row = (name, first, fn, cls = '') => `<tr class="${cls}"><th scope="row">${name}</th><td>${first}</td>${cells(fn)}</tr>`;
+      const outRow = (key, name, cls = '', signed = false) => row(name, '', (s, c) => budgetOut(`${key}:${s.id}`, fmtLira(c[key], signed), signed ? (c[key] < 0 ? 'neg' : 'pos') : ''), cls);
+      const group = (name, kind) => `<tr class="group"><th scope="row"><span class="budget-row-head">${name}<button class="budget-add" onclick="openBudgetItem('${kind}')" aria-label="${name}: kalem ekle">+ Kalem</button></span></th><td></td>${cells(() => '')}</tr>`;
+      const named = item => `<span class="budget-row-head">${budgetNameField(item)}${budgetRemoveBtn(`deleteBudgetItem('${item.id}')`, `${item.name} kalemini sil`)}</span>`;
+      const items = kind => plan.items.filter(i => i.kind === kind).map(item => kind === 'bonus'
+        ? row(named(item), `<button class="budget-link" onclick="openBudgetItem('bonus','${item.id}')" aria-label="${escHtml(item.name)} ayarı">${budgetBonusNote(item)}</button>`, s => budgetOut(`item:${item.id}:${s.id}`, fmtLira(budgetItemAmount(plan, s, item))), item.counted === false ? 'muted' : '')
+        : row(named(item), budgetField(`item:${item.id}:amount`, item.amount, `${item.name}, hepsi için`),
+            s => budgetField(`item:${item.id}:per:${s.id}`, budgetItemAmount(plan, s, item), `${item.name}, %${fmtNum(s.raise)} zam`, item.per && item.per[s.id] != null ? ' own' : ''))).join('');
+      return `${budgetDetailHead(plan)}
+        <section class="budget-hero" aria-label="Seçili senaryo">
+          <label class="budget-hero-base">Bugünkü baz maaş${budgetField('plan::base', plan.base, 'Bugünkü baz maaş')}</label>
+          <div class="budget-hero-main">${budgetOut('hero:name', `%${fmtNum(sel.raise)} zam ile aylık ortalama gelir`)}${budgetOut('hero:total', fmtLira(r.total), 'big')}</div>
+          <div>Her ay yatan${budgetOut('hero:pay', fmtLira(r.pay), 'mid')}</div>
+          <div>Yıl içinde ek${budgetOut('hero:extra', fmtLira(r.extra), 'mid')}</div>
+        </section>
+        <div class="budget-card budget-table-wrap">
+          <table class="budget-table">
+            <thead><tr><th scope="col">Zam oranı (%)</th><th scope="col" class="num">Hepsi için</th>${scs.map(s => `<th scope="col" data-sc="${s.id}" class="${s.id === sel.id ? 'sel' : ''}">
+              <span class="budget-row-head">${budgetField(`sc:${s.id}:raise`, s.raise, 'Zam oranı')}${scs.length > 1 ? budgetRemoveBtn(`deleteBudgetScenario('${s.id}')`, 'Senaryoyu sil') : ''}</span>
+              <button class="budget-pick${s.id === sel.id ? ' active' : ''}" data-k="pick:${s.id}" aria-pressed="${s.id === sel.id}" onclick="selectBudgetScenario('${s.id}')">${s.id === sel.id ? 'Seçili' : 'Seç'}</button></th>`).join('')}</tr></thead>
+            <tbody>
+              ${row('Baz maaş', budgetOut('base', fmtLira(plan.base)), (s, c) => budgetOut(`salary:${s.id}`, fmtLira(c.salary)))}
+              ${row('Mevcut yan haklar toplamı', budgetField('plan::benefits', plan.benefits, 'Mevcut yan haklar toplamı'), s => budgetOut(`benefits:${s.id}`, fmtLira(-plan.benefits), 'soft'))}
+              ${group('Her ay ödenenler', 'monthly')}${items('monthly')}
+              ${outRow('pay', 'Maaş ödemesi', 'total')}
+              ${outRow('diff', 'Baz maaşa göre fark', '', true)}
+              ${group('Performans ve prim', 'bonus')}
+              ${row('Performans puanı', '', s => budgetField(`sc:${s.id}:score`, s.score, `Performans puanı, %${fmtNum(s.raise)} zam`))}
+              ${row('Prim oranı (%)', '', s => budgetField(`sc:${s.id}:rate`, budgetScenarioRate(plan, s), `Prim oranı, %${fmtNum(s.raise)} zam`, s.rate != null ? ' own' : ''))}
+              ${items('bonus')}
+              ${group('Yılda bir ödenenler', 'yearly')}${items('yearly')}
+              ${outRow('extra', 'Yıllık ek gelir', 'total')}
+              ${outRow('average', 'Ek gelirin aylık ortalaması')}
+              ${outRow('total', 'Toplam aylık ortalama', 'total grand')}
+            </tbody>
+          </table>
+        </div>
+        <p class="budget-muted">Mavi çerçeveli kutu o senaryoya özel girilmiştir; kutuyu boşaltırsan yeniden kendiliğinden gelen değere döner.</p>
+        ${budgetPointsHtml(plan)}`;
+    }
+
+    // ── Plan: mobile form for the selected raise ──
+    function budgetFormHtml(plan) {
+      const sel = budgetSelected(plan);
+      const r = budgetCalc(plan, sel);
+      const only = budgetScenarios(plan).length === 1;
+      const section = (title, kind, body) => `<section class="budget-card budget-form"><div class="budget-form-head"><h2>${title}</h2><button onclick="openBudgetItem('${kind}')" aria-label="${title}: kalem ekle">+ Ekle</button></div>${body || '<p class="budget-muted">Henüz kalem yok.</p>'}</section>`;
+      const amounts = kind => plan.items.filter(i => i.kind === kind).map(i => {
+        const own = i.per && i.per[sel.id] != null;
+        return `<div class="budget-form-row">${budgetNameField(i)}${budgetField(`item:${i.id}:shown:${sel.id}`, budgetItemAmount(plan, sel, i), `${i.name} tutarı`, own ? ' own' : '')}${budgetRemoveBtn(`deleteBudgetItem('${i.id}')`, `${i.name} kalemini sil`)}</div>${own ? `<p class="budget-muted">Yalnız %${fmtNum(sel.raise)} zam için girilmiş tutar.</p>` : ''}`;
+      }).join('');
+      const bonuses = plan.items.filter(i => i.kind === 'bonus').map(i => `<div class="budget-form-row"><button class="budget-bonus" onclick="openBudgetItem('bonus','${i.id}')"><span><strong>${escHtml(i.name)}</strong><span class="budget-muted">${budgetBonusNote(i)}</span></span>${budgetOut(`item:${i.id}`, fmtLira(budgetItemAmount(plan, sel, i)), 'amount')}</button>${budgetRemoveBtn(`deleteBudgetItem('${i.id}')`, `${i.name} kalemini sil`)}</div>`).join('');
+      return `${budgetDetailHead(plan)}
+        <div class="budget-chips scroll" role="group" aria-label="Zam senaryosu">
+          ${budgetScenarios(plan).map(s => `<button class="budget-chip${s.id === sel.id ? ' active' : ''}" data-sc="${s.id}" data-k="chip:${s.id}" aria-pressed="${s.id === sel.id}" onclick="selectBudgetScenario('${s.id}')">%${fmtNum(s.raise)} zam</button>`).join('')}
+          <button class="budget-chip add" onclick="addBudgetScenario()" aria-label="Zam senaryosu ekle">+</button>
+        </div>
+        <section class="budget-hero" aria-label="Seçili senaryo">
+          <div class="budget-hero-main">Aylık ortalama gelir${budgetOut('hero:total', fmtLira(r.total), 'big')}</div>
+          <div>Her ay yatan${budgetOut('hero:pay', fmtLira(r.pay), 'mid')}</div>
+          <div>Yıllık ek${budgetOut('hero:extra', fmtLira(r.extra), 'mid')}</div>
+          <div>Baz maaşa göre fark${budgetOut('hero:diff', fmtLira(r.diff, true), 'mid')}</div>
+        </section>
+        <section class="budget-card budget-form">
+          <div class="budget-three">
+            <label class="budget-label">Zam %${budgetField(`sc:${sel.id}:raise`, sel.raise, 'Zam oranı')}</label>
+            <label class="budget-label">Puan${budgetField(`sc:${sel.id}:score`, sel.score, 'Performans puanı')}</label>
+            <label class="budget-label">Prim %${budgetField(`sc:${sel.id}:rate`, budgetScenarioRate(plan, sel), 'Prim oranı', sel.rate != null ? ' own' : '')}</label>
+          </div>
+          <label class="budget-line">Bugünkü baz maaş${budgetField('plan::base', plan.base, 'Bugünkü baz maaş')}</label>
+          <label class="budget-line">Mevcut yan haklar toplamı${budgetField('plan::benefits', plan.benefits, 'Mevcut yan haklar toplamı')}</label>
+          ${only ? '' : `<button class="budget-delete-scenario" onclick="deleteBudgetScenario('${sel.id}')">Bu senaryoyu sil</button>`}
+        </section>
+        ${section('Her ay ödenenler', 'monthly', amounts('monthly'))}
+        ${section('Primler', 'bonus', bonuses)}
+        ${section('Yılda bir ödenenler', 'yearly', amounts('yearly'))}
+        ${budgetPointsHtml(plan)}`;
+    }
+
+    // ── Plan: actions ──
+    function changeBudget(fn) {
+      const plan = budgetPlan();
+      if (!plan) return;
+      fn(plan);
+      saveState();
+      renderBudgetPage();
+    }
+
+    function selectBudgetScenario(id) { changeBudget(p => { p.selectedId = id; }); }
+
+    function addBudgetScenario() {
+      changeBudget(p => {
+        const top = budgetScenarios(p).pop();
+        const sc = { id: uuid(), raise: top.raise + 5, score: top.score, rate: null };
+        p.scenarios.push(sc);
+        p.selectedId = sc.id;
+      });
+      // the new raise may open past the right edge: bring it into view, ready to be typed over
+      const field = document.querySelector(`#content [data-f="sc:${budgetPlan().selectedId}:raise"]`);
+      const column = document.querySelector(`#content [data-sc="${budgetPlan().selectedId}"]`);
+      column.scrollIntoView({ block: 'nearest', inline: 'end' });
+      field.focus({ preventScroll: true });
+      field.select();
+    }
+
+    function deleteBudgetScenario(id) {
+      const plan = budgetPlan();
+      const sc = plan && plan.scenarios.find(s => s.id === id);
+      if (!sc || plan.scenarios.length < 2 || !confirm(`%${fmtNum(sc.raise)} zam senaryosu silinsin mi?`)) return;
+      changeBudget(p => {
+        p.scenarios = p.scenarios.filter(s => s.id !== id);
+        p.items.forEach(i => { if (i.per) delete i.per[id]; });
+        if (p.selectedId === id) p.selectedId = budgetScenarios(p)[0].id;
+      });
+    }
+
+    function addBudgetPoint() {
+      changeBudget(p => {
+        const top = p.ratePoints.reduce((a, b) => (b.score > a.score ? b : a), { score: 3, rate: 50 });
+        p.ratePoints.push({ id: uuid(), score: Math.min(5, top.score + .5), rate: top.rate });
+      });
+    }
+
+    function deleteBudgetPoint(id) { changeBudget(p => { p.ratePoints = p.ratePoints.filter(x => x.id !== id); }); }
+
+    function deleteBudgetItem(id) {
+      const plan = budgetPlan();
+      const item = plan && plan.items.find(i => i.id === id);
+      if (!item || !confirm(`"${item.name}" kalemi silinsin mi?`)) return;
+      changeBudget(p => { p.items = p.items.filter(i => i.id !== id); });
+    }
+
+    // Add an item, or change how a bonus is calculated
+    function openBudgetItem(kind, id = null) {
+      const item = id ? budgetPlan().items.find(i => i.id === id) : null;
+      budgetItemDraft = { id, kind, on: item && item.on === 'old' ? 'old' : 'new', counted: !item || item.counted !== false, name: item ? item.name : '', amount: '' };
+      renderBudgetItemSheet();
+    }
+
+    function keepBudgetItemDraft(patch = {}) {
+      const val = id => { const el = document.getElementById(id); return el ? el.value : null; };
+      const d = budgetItemDraft;
+      const counted = document.getElementById('budget-item-counted');
+      Object.assign(d, { name: val('budget-item-name') ?? d.name, amount: val('budget-item-amount') ?? d.amount, on: val('budget-item-on') ?? d.on, counted: counted ? counted.checked : d.counted }, patch);
+    }
+
+    function setBudgetItemKind(kind) { keepBudgetItemDraft({ kind }); renderBudgetItemSheet(); }
+
+    function renderBudgetItemSheet() {
+      const d = budgetItemDraft;
+      openSheet(`
+        <h2 class="tx-title">${d.id ? 'Prim ayarı' : 'Yeni kalem'}</h2>
+        ${d.id ? '' : `<div class="budget-choices stack" role="group" aria-label="Kalem türü">${BUDGET_KINDS.map(k => `<button type="button" class="budget-choice${k.kind === d.kind ? ' active' : ''}" aria-pressed="${k.kind === d.kind}" onclick="setBudgetItemKind('${k.kind}')"><strong>${k.label}</strong><span>${k.hint}</span></button>`).join('')}</div>`}
+        <label class="tx-field"><span class="tx-label">Ad</span><input id="budget-item-name" type="text" value="${escHtml(d.name)}" placeholder="${d.kind === 'bonus' ? 'örn. Prim 1' : 'örn. Yol desteği'}"></label>
+        ${d.kind === 'bonus' ? `
+          <label class="budget-label">Hangi maaş üzerinden<select id="budget-item-on" class="budget-select"><option value="new"${d.on === 'new' ? ' selected' : ''}>Zamlı yeni maaş</option><option value="old"${d.on === 'old' ? ' selected' : ''}>Bugünkü maaş</option></select></label>
+          <label class="budget-check"><input type="checkbox" id="budget-item-counted"${d.counted ? ' checked' : ''}>Yıllık toplama kat</label>`
+        : `<label class="tx-field"><span class="tx-label">Tutar</span><input id="budget-item-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${escHtml(d.amount)}"
+            onbeforeinput="onAmountBeforeInput(event)" oninput="onAmountInput(event)" onblur="onAmountBlur(this)" onkeydown="onAmountKeydown(event)"></label>`}
+        <span class="edit-error" id="budget-item-error"></span>
+        <button class="tx-submit" style="background:var(--brand)" onclick="saveBudgetItem()">${d.id ? 'Kaydet' : 'Kalemi ekle'}</button>`, d.id ? 'Prim ayarı' : 'Yeni kalem');
+      document.body.classList.add('sheet-dialog');
+    }
+
+    function saveBudgetItem() {
+      keepBudgetItemDraft();
+      const d = budgetItemDraft;
+      const err = document.getElementById('budget-item-error');
+      const name = d.name.trim();
+      const amount = parseAmountInput(d.amount);
+      if (!name) { err.textContent = 'Ad boş bırakılamaz.'; return; }
+      if (d.kind !== 'bonus' && isNaN(amount)) { err.textContent = 'Geçerli bir tutar girin.'; return; }
+      closeSheet();
+      changeBudget(p => {
+        const fields = d.kind === 'bonus' ? { name, on: d.on, counted: d.counted } : { name, amount };
+        const item = d.id && p.items.find(i => i.id === d.id);
+        if (item) Object.assign(item, fields); else p.items.push({ id: uuid(), kind: d.kind, ...fields });
+      });
+    }
+
     /* ── Debts ──────────────────────────────────────────────── */
     function openDebts() {
       closeSheet();
       if (editingState && activeMonth) cancelEdit(editingState.kind, editingState.idx);
       activeDebtsView = true;
+      activeBudgetView = false;
       activeMonth = null;
       activeYearView = null;
       activePackagesView = false;
@@ -2200,6 +2849,7 @@
       activePackagesView = false;
       activeReportView = null;
       activeDebtsView = false;
+      activeBudgetView = false;
       renderSidebar();
       renderContent();
     }
@@ -2380,6 +3030,7 @@
       activePackagesView = false;
       activeSearchView = false;
       activeDebtsView = false;
+      activeBudgetView = false;
       renderSidebar();
       renderContent();
     }
@@ -2665,6 +3316,7 @@
       activeReportView = null;
       activeSearchView = false;
       activeDebtsView = false;
+      activeBudgetView = false;
       if (state.savingsPackages.length > 0) {
         editingPkgId = editingPkgId || state.savingsPackages[0].id;
         pkgDetailId = editingPkgId;
