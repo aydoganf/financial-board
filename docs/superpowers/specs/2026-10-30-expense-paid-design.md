@@ -3,7 +3,9 @@ Date: 2026-10-30
 
 ## Overview
 
-Gider kalemlerinde ✏ / 🗑 aksiyonlarının soluna bir **✓** butonu eklenir. Kalem ödendi olarak işaretlenince üstü çizili ve soluk görünür, listenin en altına taşınır. İşaret geri alınınca kalem ödenmemişlerin en sonuna taşınır.
+Gider kalemlerinde ✏ / 🗑 aksiyonlarının soluna bir **✓** butonu eklenir. Kalem ödendi olarak işaretlenince üstü çizili ve soluk görünür; listedeki yeri değişmez.
+
+> **Güncelleme (2026-12-31):** İlk sürümde ödenen kalem listenin en altına taşınıyordu; artık olduğu yerde kalıyor.
 
 İşaret **yalnızca görseldir**: Toplam Gider, Kalan, yıl özeti, raporlar, pasta grafikler ve birikim paketleri değişmez.
 
@@ -12,18 +14,15 @@ Gider kalemlerinde ✏ / 🗑 aksiyonlarının soluna bir **✓** butonu eklenir
 - Gider kalemine opsiyonel `paid: boolean` alanı eklenir. Alan yoksa/false ise kalem ödenmemiştir — eski veri ve JSON yedekleri migration gerektirmez.
 - Gelir kalemlerinde `paid` kullanılmaz.
 
-## Sıralama Kuralı (invariant)
+## Sıralama
 
-`expenses` dizisinde her zaman **önce ödenmemişler, sonra ödenmişler** yer alır. Sıra dizinin kendisinde tutulur (sürükle-bırak sırası gibi); render'da ayrıca sıralama yapılmaz.
+Sıra dizinin kendisinde tutulur ve `paid` değerinden bağımsızdır.
 
-- İşaretle: kalem diziden çıkarılır, sonuna eklenir, `paid = true`.
-- Geri al: kalem diziden çıkarılır, `paid = false`, ödenmemiş kalem sayısı kadar index'e (ilk ödenmiş kalemin önüne) eklenir.
-
-Invariant'ı koruyan ek kurallar:
-- **Yeni gider ekleme:** yeni kalem dizinin sonuna değil, ödenmemişlerin sonuna eklenir.
-- **Sürükle-bırak:** yalnızca aynı ödeme grubu içinde (ödenmemiş↔ödenmemiş, ödenmiş↔ödenmiş). Gruplar arası bırakma engellenir (`dropEffect = 'none'`, drop yok sayılır).
+- **İşaretle / geri al:** yalnızca `paid` değişir, kalem yerinde kalır.
+- **Yeni gider ekleme:** kalem listenin sonuna eklenir.
+- **Sürükle-bırak ve Yukarı/Aşağı taşı:** ödenmiş ve ödenmemiş kalemler arasında serbesttir.
 - **Ay klonlama** ve **periyot ile çoklu ay ekleme:** kopyalanan kalemler `paid: false` ile oluşturulur.
-- **Düzenleme (kaydet):** `paid` değeri korunur.
+- **Düzenleme (kaydet):** `paid` değeri ve sıra korunur.
 
 ## UI
 
@@ -41,11 +40,11 @@ Invariant'ı koruyan ek kurallar:
 
 ## Doğrulama (manuel, tarayıcıda)
 
-1. ✓ ile işaretle → kalem en alta iner, üstü çizili; toplamlar değişmez.
-2. Birden çok kalem işaretle → ödenmişler işaretlenme sırasıyla altta.
-3. Geri al → kalem ödenmemişlerin sonuna, ilk ödenmişin üstüne gider.
-4. Ödenmişler varken "+ Yeni Gider Ekle" → yeni satır ödenmemişlerin sonunda; İptal edince kaybolur, kaydedince orada kalır.
-5. Sürükle-bırak: grup içinde çalışır, gruplar arası çalışmaz.
+1. ✓ ile işaretle → kalem yerinde kalır, üstü çizili; toplamlar değişmez.
+2. Birden çok kalem işaretle → sıra değişmez.
+3. Geri al → kalem yerinde kalır, çizgi kalkar.
+4. Ödenmişler varken "+ Yeni Gider Ekle" → yeni satır listenin sonunda; İptal edince kaybolur, kaydedince orada kalır.
+5. Sürükle-bırak ve Yukarı/Aşağı taşı ödenmiş ↔ ödenmemiş arasında da çalışır.
 6. Ödenmiş kalemi düzenle → `paid` korunur.
 7. Ödenmiş kalemli ayı boş bir aya klonla → kopyalar ödenmemiş.
 8. Sayfa yenile → durum korunur (localStorage).

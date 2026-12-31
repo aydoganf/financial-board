@@ -763,7 +763,7 @@
           item('Kira', 25000, 'et1', { note: 'Ev kirası' }),
           item('Faturalar', [3150, 2890, 3420][i], 'et3'),
         ];
-        // past months are fully paid; this month only rent and bills (unpaid items stay first)
+        // past months are fully paid; this month only rent and bills
         expenses.forEach((e, j) => { if (!current || j >= 3) e.paid = true; });
         s.months[key] = { incomes, expenses };
       });
@@ -1297,7 +1297,7 @@
           ? `<button class="paid-btn${item.paid ? ' active' : ''}" onclick="togglePaid('${item.id}')" title="${item.paid ? 'Ödenmedi olarak işaretle' : 'Ödendi olarak işaretle'}" aria-label="${item.paid ? 'Ödenmedi olarak işaretle' : 'Ödendi olarak işaretle'}" aria-pressed="${item.paid ? 'true' : 'false'}">${ICON.check}</button>`
           : '';
         return `
-          <div class="item-row${paidCls}" draggable="true" data-kind="${kind}" data-idx="${idx}" data-paid="${item.paid ? 1 : 0}"
+          <div class="item-row${paidCls}" draggable="true" data-kind="${kind}" data-idx="${idx}"
                ondragstart="onDragStart(event)" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)" ondragend="onDragEnd(event)">
             <span class="drag-handle">⠿</span>
             <span class="type-badge" style="color:${badgeColor};background:${badgeBg}">${escHtml(badgeName)}</span>
@@ -1358,21 +1358,11 @@
         </div>`;
     }
 
-    function insertUnpaid(items, item) {
-      const at = items.filter(i => !i.paid).length;
-      items.splice(at, 0, item);
-      return at;
-    }
-
     function togglePaid(id) {
       if (editingState) cancelEdit(editingState.kind, editingState.idx);
-      const items = state.months[activeMonth].expenses;
-      const idx = items.findIndex(i => i.id === id);
-      if (idx === -1) return;
-      const [item] = items.splice(idx, 1);
-      item.paid = !item.paid;
-      if (item.paid) items.push(item);
-      else insertUnpaid(items, item);
+      const item = state.months[activeMonth].expenses.find(i => i.id === id);
+      if (!item) return;
+      item.paid = !item.paid; // the item keeps its place in the list
       saveState();
       renderContent();
     }
@@ -1397,7 +1387,7 @@
       const types = kind === 'income' ? state.incomeTypes : state.expenseTypes;
       const defaultType = types[0] || null;
       const items = state.months[activeMonth][kind === 'income' ? 'incomes' : 'expenses'];
-      const idx = insertUnpaid(items, {
+      items.push({
         id: uuid(),
         name: defaultType ? defaultType.name : (kind === 'income' ? 'Yeni Gelir' : 'Yeni Gider'),
         amount: 0,
@@ -1405,7 +1395,7 @@
         note: '',
         _isNew: true,
       });
-      editItem(kind, idx);
+      editItem(kind, items.length - 1);
     }
 
     function deleteItem(kind, idx) {
@@ -1449,7 +1439,7 @@
           const nm = (totalMonths % 12) + 1;
           const nextKey = `${ny}-${String(nm).padStart(2, '0')}`;
           ensureMonth(nextKey);
-          insertUnpaid(state.months[nextKey][key], { ...baseItem, id: uuid(), paid: false });
+          state.months[nextKey][key].push({ ...baseItem, id: uuid(), paid: false });
         }
       }
 
@@ -1473,12 +1463,10 @@
     // Drag & Drop
     let dragSrcKind = null;
     let dragSrcIdx = null;
-    let dragSrcPaid = null;
 
     function onDragStart(e) {
       dragSrcKind = e.currentTarget.dataset.kind;
       dragSrcIdx = parseInt(e.currentTarget.dataset.idx, 10);
-      dragSrcPaid = e.currentTarget.dataset.paid;
       e.currentTarget.style.opacity = '0.4';
       e.dataTransfer.effectAllowed = 'move';
     }
@@ -1486,7 +1474,7 @@
     function onDragOver(e) {
       e.preventDefault();
       const target = e.currentTarget;
-      if (target.dataset.kind !== dragSrcKind || target.dataset.paid !== dragSrcPaid) {
+      if (target.dataset.kind !== dragSrcKind) {
         e.dataTransfer.dropEffect = 'none';
         return;
       }
@@ -1499,13 +1487,12 @@
       const target = e.currentTarget;
       target.style.borderTop = '';
       if (dragSrcKind === null) return;
-      if (target.dataset.kind !== dragSrcKind || target.dataset.paid !== dragSrcPaid) return;
+      if (target.dataset.kind !== dragSrcKind) return;
       const destIdx = parseInt(target.dataset.idx, 10);
       const srcKind = dragSrcKind;
       const srcIdx = dragSrcIdx;
       dragSrcKind = null;
       dragSrcIdx = null;
-      dragSrcPaid = null;
       if (destIdx === srcIdx) return;
       const key = srcKind === 'income' ? 'incomes' : 'expenses';
       const items = state.months[activeMonth][key];
@@ -1520,7 +1507,6 @@
       e.currentTarget.style.borderTop = '';
       dragSrcKind = null;
       dragSrcIdx = null;
-      dragSrcPaid = null;
     }
 
     function onDragLeave(e) {
@@ -1710,8 +1696,8 @@
       const item = items[idx];
       const type = (kind === 'income' ? state.incomeTypes : state.expenseTypes).find(t => t.id === item.typeId);
       const color = type ? safeColor(type.color) : '#64748b';
-      const canUp = idx > 0 && !!items[idx - 1].paid === !!item.paid;
-      const canDown = idx < items.length - 1 && !!items[idx + 1].paid === !!item.paid;
+      const canUp = idx > 0;
+      const canDown = idx < items.length - 1;
       openSheet(`
         <div class="sheet-head">
           <div>
@@ -1726,11 +1712,11 @@
         ${sheetItem(ICON.trashLg, 'Sil', `deleteItem('${kind}', ${idx})`, ' data-danger')}`, 'Kalem işlemleri');
     }
 
-    // Swap with the neighbour; like drag & drop, never across the paid / unpaid boundary
+    // Swap with the neighbour
     function moveItem(kind, idx, delta) {
       const items = state.months[activeMonth][kind === 'income' ? 'incomes' : 'expenses'];
       const to = idx + delta;
-      if (to < 0 || to >= items.length || !!items[to].paid !== !!items[idx].paid) return;
+      if (to < 0 || to >= items.length) return;
       [items[idx], items[to]] = [items[to], items[idx]];
       saveState();
       renderContent();
@@ -1893,7 +1879,7 @@
     function addItemToMonth(key, kind, item) {
       ensureMonth(key);
       const list = state.months[key][kind === 'income' ? 'incomes' : 'expenses'];
-      insertUnpaid(list, item);
+      list.push(item);
     }
 
     function afterTxChange(message) {
